@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Inversiones Realtyplus</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap">
+<style>
+:root{--red:#D50926;--red-d:#B00720;--red-soft:#FDECEF;--blue:#003F79;--blue-d:#002A52;--blue-x:#001A34;--blue-soft:#E8F0F8;--bg:#F5F7FB;--white:#fff;--ink:#0B2440;--muted:#50647B;--line:#DDE6F0;--ok:#0F8A52;--font:"Poppins",system-ui,sans-serif;--sh:0 1px 2px rgba(0,42,82,.06),0 14px 36px rgba(0,42,82,.12);--out:cubic-bezier(.2,.8,.2,1);color-scheme:light}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:#fff;color:var(--ink);font:400 16px/1.55 var(--font);-webkit-font-smoothing:antialiased;overflow-x:clip;accent-color:var(--red)}
+::selection{background:var(--blue);color:#fff}
+h1,h2,h3{margin:0;line-height:1.1;letter-spacing:-.02em;text-wrap:balance;font-weight:700}p{margin:0}a{color:inherit}button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:12px 26px;border-radius:60px;font:600 16px/1.2 var(--font);border:0;text-decoration:none;transition:transform .18s var(--out),background .18s}
+.btn:active,.dock button:active,.paises button:active,.pin:active i{transform:scale(.96)}
+.btn-red{background:var(--red);color:#fff;box-shadow:0 10px 24px rgba(213,9,38,.26)}.btn-red:hover{background:var(--red-d)}
+.btn-line{background:#fff;color:var(--blue);box-shadow:inset 0 0 0 1.5px #BFCDDD}.btn-line:hover{background:var(--blue-soft)}
+.btn-text{background:none;color:var(--muted);padding-inline:8px}
+/* cabecera */
+header{position:fixed;inset:0 0 auto;z-index:20;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px max(4vw,16px);min-height:68px}
+header img{height:40px;display:block}nav{display:flex;gap:4px}
+nav a{display:flex;align-items:center;min-height:44px;padding:0 18px;border-radius:60px;text-decoration:none;font-weight:500;font-size:15px;white-space:nowrap;transition:background .18s}nav a:hover{background:var(--bg)}nav a[aria-current]{background:var(--blue);color:#fff}
+/* escenario */
+#stage{position:fixed;inset:0;z-index:0;touch-action:none;cursor:grab;transition:opacity .2s;user-select:none;-webkit-user-select:none}#stage.tirando{cursor:grabbing}#stage.cambia{opacity:0}
+#stage canvas{position:absolute;inset:0;width:100%;height:100%}#gl,#pins{opacity:0;transition:opacity .4s}.listo #gl,.listo #pins,.singl #pins{opacity:1}#ov{pointer-events:none}
+#pins{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.pin{position:absolute;left:0;top:0;width:0;height:0;padding:0;border:0;background:none;pointer-events:auto}
+.pin i{position:absolute;left:calc(var(--s)/-2);top:calc(var(--s)/-2);width:var(--s);height:var(--s);border-radius:50%;background:var(--red);border:3px solid #fff;box-shadow:0 4px 12px rgba(120,0,20,.4);color:#fff;font:600 14px/1 var(--font);display:grid;place-items:center;transition:transform .22s var(--out),background .2s}
+.pin::before{content:"";position:absolute;inset:-22px}
+.pin:hover i,.pin:focus-visible i{transform:scale(1.18)}.pin:focus-visible{outline:0}.pin:focus-visible i{outline:3px solid var(--blue-x)}
+.pin.sel{z-index:3}.pin.sel i{background:#fff;color:var(--red);border-color:var(--red)}
+.pin.sel.uno::after{content:"";position:absolute;left:calc(var(--s)/-2);top:calc(var(--s)/-2);width:var(--s);height:var(--s);border-radius:50%;border:2px solid #fff;animation:onda 1.6s var(--out) infinite;pointer-events:none}
+@keyframes onda{from{transform:scale(1);opacity:.9}to{transform:scale(2.3);opacity:0}}
+.pin.apag{display:none}[data-v=invertir] .pin i{transform:scale(.62)}
+.pin[data-t]:hover{z-index:4}
+@media(hover:hover){.pin:hover b,.pin:hover:not(.sel)::after{content:attr(data-t);position:absolute;left:0;bottom:calc(var(--s)/2 + 10px);transform:translateX(-50%);background:var(--blue-x);color:#fff;font:500 13px/1.3 var(--font);padding:7px 12px;border-radius:10px;white-space:nowrap;pointer-events:none}}
+[data-v=invertir] #stage{touch-action:pan-y}#stage.sobre{cursor:pointer}
+#irmapa{display:none;position:absolute;translate:-50% -50%;min-height:44px;border:0;border-radius:60px;padding:0 20px;background:#fff;color:var(--blue);font-weight:600;font-size:15px;box-shadow:var(--sh);white-space:nowrap;transition:background .18s}[data-v=invertir] #irmapa{display:block}#irmapa:hover,.sobre #irmapa{background:var(--blue);color:#fff}
+#invertir{pointer-events:none}#invertir .iz>:not(#bola),#invertir .der,.ofac,footer{pointer-events:auto}
+.singl #sinweb{display:block}#sinweb{display:none;position:absolute;left:50%;top:50%;translate:-50% -50%;max-width:320px;text-align:center}
+/* inicio */
+#inicio,#explorar{position:fixed;inset:0;z-index:2;pointer-events:none;visibility:hidden;opacity:0;transition:opacity .35s,visibility .35s}
+[data-v=inicio] #inicio,[data-v=explorar] #explorar{visibility:visible;opacity:1}
+[data-v=inicio] #inicio .in>*,#explorar .panel,#explorar .dock,#explorar #ficha{pointer-events:auto}
+#inicio .in{position:absolute;left:max(5vw,calc((100vw - 1280px)/2));top:68px;bottom:0;width:min(40vw,500px);display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:22px}
+#inicio h1{font-size:clamp(34px,4.3vw,56px);line-height:1.04}#inicio p{font-size:18px;color:var(--muted);max-width:36ch}
+.ctas{display:flex;gap:12px;flex-wrap:wrap}
+/* explorar */
+.panel{position:absolute;left:24px;top:92px;width:284px;max-height:calc(100dvh - 116px);overflow:auto;background:#fff;border-radius:20px;box-shadow:var(--sh);padding:20px 16px 16px;scrollbar-width:thin}
+.panel h1{font-size:22px;padding:0 6px}.panel .s{font-size:14px;color:var(--muted);padding:4px 6px 14px}
+.tipos{position:relative;margin:0 4px}#t-btn{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:44px;border:1.5px solid var(--line);border-radius:12px;background:#fff;padding:0 12px;font-weight:500;font-size:14px;text-align:left}#t-btn:hover{border-color:#B9C8D9}#t-btn svg{flex:none;transition:transform .2s var(--out)}#t-btn[aria-expanded=true] svg{transform:rotate(180deg)}#t-btn.on{border-color:var(--blue);color:var(--blue);font-weight:600}#t-btn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#t-lista{position:absolute;z-index:5;left:0;right:0;top:calc(100% + 6px);background:#fff;border-radius:14px;box-shadow:0 0 0 1px var(--line),var(--sh);padding:6px;transform-origin:top;animation:abre .2s var(--out)}@keyframes abre{from{opacity:0;transform:translateY(-6px) scale(.98)}}
+#t-lista div{max-height:46dvh;overflow:auto}#t-lista div button{display:flex;align-items:center;gap:10px;width:100%;min-height:42px;border:0;background:none;border-radius:10px;padding:0 10px;font-size:14.5px;text-align:left}#t-lista div button:hover{background:var(--bg)}#t-lista b{margin-left:auto;font-weight:600;font-variant-numeric:tabular-nums}#t-lista em{font-style:normal;font-size:12px;font-weight:600;color:#fff;background:var(--red);border-radius:60px;padding:2px 8px;margin-left:4px}#t-lista .sello{display:grid}
+.selp{width:calc(100% - 8px);margin:10px 4px 0;min-height:42px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font:500 14px var(--font);color:var(--ink);padding:0 10px}
+.paises{margin-top:12px;border-top:1px solid var(--line);padding-top:8px}
+.paises button{display:flex;align-items:center;gap:10px;width:100%;min-height:40px;border:0;background:none;border-radius:12px;padding:0 10px;text-align:left;font-size:14.5px;white-space:nowrap;transition:background .15s}
+.paises button:hover{background:var(--bg)}.paises button:disabled{opacity:.4;cursor:default}.paises button[aria-current]{background:var(--blue-soft);font-weight:600}.paises b{margin-left:auto;font-weight:600;font-variant-numeric:tabular-nums}
+.sello{width:20px;height:20px;border-radius:50%;box-shadow:inset 0 0 0 1.5px #B9C8D9;display:grid;place-items:center;flex:none;color:transparent;transition:background .3s}.visto .sello{background:var(--blue);color:#fff;box-shadow:none}
+.paso{margin:12px 6px 0}.paso p{font-size:13.5px;color:var(--muted)}#pb{display:flex;gap:4px;margin-top:7px}#pb i{flex:1;height:6px;border-radius:6px;background:var(--line);transition:background .3s}#pb i.on{background:var(--red)}
+.paso a{display:none;margin-top:10px;width:100%}.paso.fin a{display:flex}
+.chips-m{display:none}
+.dock{position:absolute;left:calc(50% + 150px);bottom:24px;translate:-50% 0;display:flex;align-items:center;gap:4px;background:#fff;border-radius:60px;box-shadow:var(--sh);padding:6px;white-space:nowrap}
+.dock button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;min-width:44px;border:0;border-radius:60px;background:none;padding:0 14px;font-size:14.5px;font-weight:500;transition:background .15s,transform .15s var(--out)}.dock button:hover{background:var(--bg)}.dock svg{flex:none}
+.dock #viaje[aria-pressed=true]{background:var(--red);color:#fff}.dock hr{width:1px;height:24px;border:0;background:var(--line);margin:0 4px}.dock .ic{padding:0}
+.seg2{display:flex;background:var(--bg);border-radius:60px}.dock .seg2 button[aria-pressed=true]{background:var(--blue);color:#fff}
+#pista{position:absolute;left:calc(50% + 150px);bottom:92px;translate:-50% 0;font-size:14px;color:var(--blue);background:rgba(255,255,255,.92);padding:7px 16px;border-radius:60px;transition:opacity .4s;white-space:nowrap}#pista.ido{opacity:0}
+#ficha{position:absolute;right:24px;top:92px;width:320px;max-height:calc(100dvh - 190px);overflow:auto;background:#fff;border-radius:20px;box-shadow:var(--sh);padding:18px 20px 20px;scrollbar-width:thin;animation:entra .32s var(--out)}
+@keyframes entra{from{transform:translateX(24px);opacity:0}}
+.fh{display:flex;justify-content:space-between;align-items:center;gap:8px}#ficha h2{font-size:23px}.lug{color:var(--muted);font-size:15px;margin-top:4px}
+.x{width:44px;height:44px;margin:-6px -10px -6px 0;border:0;border-radius:50%;background:none;display:grid;place-items:center;flex:none}.x:hover{background:var(--bg)}
+.lnk{border:0;background:none;padding:8px 0;font-size:14px;font-weight:500;color:var(--blue);text-align:left;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#B9C8D9}
+dl{margin:16px 0 18px}dl div{display:grid;grid-template-columns:76px 1fr;gap:12px;padding:10px 0;border-top:1px solid var(--line);font-size:15px}dt{color:var(--muted)}dd{margin:0;font-weight:500}
+#ficha .btn{width:100%}.pasa{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:14px;color:var(--muted)}.pasa button{min-height:44px;border:0;background:none;font-weight:500;color:var(--blue);padding:0 6px}
+.lista{list-style:none;margin:12px -10px 0;padding:0}.lista button{width:100%;border:0;background:none;border-radius:12px;padding:10px;display:grid;text-align:left;font-size:14px;line-height:1.45}.lista button:hover{background:var(--bg)}.lista li+li{border-top:1px solid var(--line)}.lista b{font-size:15.5px;font-weight:600}.lista span{color:var(--muted)}.lista em{font-style:normal;font-weight:500;color:var(--blue)}
+.ban{position:relative;display:grid;place-items:center;width:26px;height:18px;border-radius:4px;flex:none;background:var(--blue);color:#fff;font:600 10px/1 var(--font);box-shadow:0 0 0 1px rgba(0,42,82,.14)}.ban svg{width:100%;height:100%;border-radius:inherit;display:block}
+.paises .visto .ban::after{content:"";position:absolute;right:-6px;bottom:-6px;width:14px;height:14px;border-radius:50%;border:2px solid #fff;background:var(--blue) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E") center/9px no-repeat;box-sizing:border-box}
+#ficha{padding-top:0}.ct{position:relative;margin:0 -20px 14px;padding:126px 20px 16px;display:flex;flex-direction:column;justify-content:flex-end;background:linear-gradient(165deg,#DCE8F4,#EDF3F9 55%,#fff);overflow:hidden}#ficha .ct h2{font-size:22px;padding-right:0}.bs-l{position:absolute;left:20px;top:18px;display:flex;gap:6px}.ct .ban{width:48px;height:32px;border-radius:7px;font-size:14px;box-shadow:0 0 0 2px #fff,0 5px 14px rgba(0,42,82,.24)}.ct .x{position:absolute;right:8px;top:8px;margin:0;width:40px;height:40px;background:rgba(255,255,255,.85);z-index:1}.ct .x:hover{background:#fff}
+.sil{position:absolute;right:58px;top:14px;width:136px;height:102px;overflow:visible;animation:sube .6s var(--out)}.sil path{fill:var(--blue);opacity:.9}.sil circle{fill:var(--red);stroke:#fff;stroke-width:1.4}.sil .t{fill:#fff;stroke:none;opacity:.6}@keyframes sube{from{opacity:0;transform:translateY(10px)}}
+.ctas-t{display:flex;flex-wrap:wrap;gap:6px}.ctas-t span{font-size:13px;background:var(--bg);border-radius:60px;padding:4px 12px;color:var(--muted)}.ctas-t b{color:var(--ink);font-weight:600}
+.lista button{position:relative;padding-right:34px!important}.lista button::after{content:"";position:absolute;right:14px;top:50%;width:8px;height:8px;margin-top:-5px;border:solid #9FB1C4;border-width:2px 2px 0 0;transform:rotate(45deg);transition:transform .2s var(--out)}.lista button:hover::after{transform:translateX(3px) rotate(45deg);border-color:var(--red)}.lista em{margin-top:2px}#f-vol{display:block;margin:2px auto 0}
+/* invertir */
+#invertir{display:none;position:relative;z-index:2;padding-top:68px}[data-v=invertir] #invertir{display:block}
+.inv{width:min(90vw,1200px);margin:0 auto;display:grid;grid-template-columns:36fr 64fr;gap:48px;align-items:start;padding:44px 0 72px;min-height:calc(100dvh - 68px)}
+.iz{position:sticky;top:104px}#bola{width:100%;max-width:440px;height:min(432px,calc(100dvh - 370px));min-height:200px;margin:28px auto 30px;pointer-events:none!important}.iz h1{font-size:clamp(28px,2.9vw,40px)}.iz p{margin-top:14px;color:var(--muted)}
+.pacts{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:12px}.resum{display:block}
+.cual{padding:22px 28px 0}.cual .lbl{display:block;margin-bottom:10px}
+footer .w{padding-bottom:40px}
+/* dejar mi contacto */
+.g{border:0;margin:0;padding:0}.g+.g{margin-top:28px}.g legend,.tt{padding:0;margin:0 0 12px;font-weight:600;font-size:17px;letter-spacing:-.01em}#huecoS{margin-bottom:22px}
+.choices.tres{grid-template-columns:repeat(3,1fr)}#vnota{margin-top:22px;font-size:14.5px;background:var(--blue-soft);border-radius:12px;padding:12px 16px}
+/* lista con buscador */
+.bq{display:flex;align-items:center;gap:10px;padding:0 14px;border-bottom:1px solid var(--line);color:var(--muted)}.bq svg{flex:none}.inner .bq input,dialog .bq input{flex:1;border:0!important;background:none!important;box-shadow:none!important;outline:0;font:400 16px var(--font);color:var(--ink);min-height:50px;padding:0;caret-color:var(--red)}.bq input::-webkit-search-cancel-button{display:none}
+.ls{overflow:auto;padding:6px;scrollbar-width:thin;overscroll-behavior:contain}.ls h4{margin:0;padding:14px 12px 4px;font-size:13px;font-weight:600;color:var(--muted)}.ls button{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;border:0;background:none;border-radius:10px;padding:0 12px;font-size:15px;text-align:left}.ls button:hover{background:var(--bg)}.ls button[aria-pressed=true]{background:var(--blue-soft);font-weight:600;color:var(--blue)}.ls b{margin-left:auto;font-weight:400;font-size:14px;color:var(--muted);white-space:nowrap}.ls p{padding:14px 12px;font-size:14.5px;color:var(--muted)}
+.ls button:focus-visible{outline-offset:-3px}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:20px}.bs{position:relative}.campo{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:52px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);padding:0 14px;font-size:16px;text-align:left;transition:border-color .15s}.campo:hover{border-color:#B9C8D9}.campo.si{background:var(--blue-soft);border-color:var(--blue);color:var(--blue);font-weight:600}.campo span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.campo svg{flex:none;transition:transform .2s var(--out)}[aria-expanded=true]>svg{transform:rotate(180deg)}
+.pop{position:absolute;z-index:8;left:0;right:0;top:calc(100% + 6px);background:#fff;border-radius:16px;box-shadow:0 0 0 1px var(--line),var(--sh);overflow:hidden;animation:abre .2s var(--out)}.pop .ls{max-height:284px}
+.chip-b{display:inline-flex;align-items:center;gap:8px;min-height:44px;border:0;border-radius:60px;background:none;padding:0 16px;font-size:14.5px;font-weight:500;box-shadow:inset 0 0 0 1.5px var(--line);transition:background .15s}.chip-b:hover{background:var(--bg)}.chip-b[aria-pressed=true]{background:var(--blue);color:#fff;box-shadow:none}.chip-b.mas{box-shadow:none;color:var(--blue);font-weight:600;background:var(--blue-soft)}.chip-b.mas:hover{background:#DCE8F4}
+dialog{border:1px solid var(--line);padding:0;background:#fff;border-radius:24px;width:min(720px,92vw);height:min(640px,84dvh);color:var(--ink);box-shadow:0 2px 6px rgba(0,42,82,.06),0 30px 80px rgba(0,42,82,.2);overflow:hidden}dialog[open]{display:flex;flex-direction:column;animation:abre .22s var(--out)}dialog::backdrop{background:rgba(255,255,255,.62);-webkit-backdrop-filter:blur(14px) saturate(1.1);backdrop-filter:blur(14px) saturate(1.1);animation:vela .22s var(--out)}@keyframes vela{from{opacity:0}}.dh{display:flex;justify-content:space-between;align-items:center;padding:18px 24px 8px}.dh h3{font-size:22px}dialog .x{margin:0}dialog .cj{display:flex;flex-direction:column;flex:1;min-height:0}dialog .bq{margin:0 24px;border:1.5px solid #C3D0DE;border-radius:12px;background:#fff}dialog .bq:focus-within{border-color:var(--blue);box-shadow:0 0 0 4px rgba(0,63,121,.12)}dialog .ls{flex:1;display:grid;grid-template-columns:1fr 1fr;align-content:start;gap:0 12px;padding:8px 24px}dialog .ls h4,dialog .ls p{grid-column:1/-1}.dp{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:14px 24px;border-top:1px solid var(--line);font-size:14.5px;color:var(--muted)}
+
+.tarj{background:#fff;border-radius:24px;box-shadow:var(--sh);scroll-margin-top:92px}
+.modo{border-radius:24px 24px 0 0;overflow:hidden;display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--line)}.modo button{border:0;background:var(--bg);padding:18px 24px;text-align:left;font-weight:600;font-size:16px}.modo button span{display:block;font-weight:400;font-size:14px;color:var(--muted)}.modo button[aria-selected=true]{background:#fff;color:var(--red);box-shadow:inset 0 3px 0 var(--red)}.modo button:focus-visible{outline-offset:-4px}
+.aviso{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 28px;background:var(--blue-soft);font-size:14.5px}.aviso .x{margin:0}
+.inner{padding:26px 28px 28px}.ofac-bar{display:flex;gap:12px;align-items:center;margin:0 0 20px;padding:12px 16px;border-radius:14px;background:var(--red-soft);color:var(--red-d);font-size:14.5px}.ofac-bar svg{width:22px;height:22px;flex:none}
+.stepper{display:flex;gap:6px;justify-content:space-between}.stepper button{display:flex;align-items:center;gap:8px;border:0;background:none;font-size:14px;font-weight:500;color:var(--muted);padding:8px 0;white-space:nowrap}.stepper .d{width:28px;height:28px;border-radius:50%;background:var(--bg);display:grid;place-items:center;font-size:13px;font-weight:600;box-shadow:inset 0 0 0 1.5px var(--line)}.stepper .on{color:var(--ink);font-weight:600}.stepper .on .d{background:var(--red);color:#fff;box-shadow:none}.stepper .done .d{background:var(--blue);color:#fff;box-shadow:none}
+.step{border:0;margin:0;padding:22px 0 0}.step legend{padding:0;font-size:22px;font-weight:700;letter-spacing:-.01em}.step .intro{color:var(--muted);margin:6px 0 20px;font-size:15px}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:18px 20px}.full{grid-column:1/-1}.field{display:flex;flex-direction:column;gap:7px}label,.lbl{font-weight:500;font-size:14.5px}.req{color:var(--red)}.hint{font-size:13px;color:var(--muted);font-weight:400}
+input[type=text],input[type=email],input[type=tel],input[type=number],.inner select,textarea{width:100%;min-height:48px;font:400 16px var(--font);color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:11px 14px;caret-color:var(--red)}input::placeholder,textarea::placeholder{color:#64778C}
+input:focus-visible,select:focus-visible,textarea:focus-visible{outline:0;border-color:var(--blue);background:#fff;box-shadow:0 0 0 4px rgba(0,63,121,.12)}textarea{min-height:96px;resize:vertical}
+.money{position:relative}.money input{padding-left:58px!important;font-variant-numeric:tabular-nums}.money span{position:absolute;left:14px;top:50%;translate:0 -50%;font-size:13px;font-weight:600;color:var(--muted)}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:12px}.choice,.chip,.seg label{position:relative}.choice input,.chip input,.seg input,.drop input{position:absolute;inset:0;opacity:0;margin:0;width:100%;height:100%;cursor:pointer}
+.choice .box{height:100%;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:4px;box-shadow:inset 0 0 0 1.5px var(--line)}.choice .box b{font-size:16px;font-weight:600}.choice .box span{font-size:14px;color:var(--muted);line-height:1.45;font-weight:400}.choice input:checked+.box{box-shadow:inset 0 0 0 2px var(--red);background:#FFF8F9}.choice input:focus-visible+.box,.chip input:focus-visible+span,.seg input:focus-visible+span,.drop:focus-within{outline:3px solid var(--blue);outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chip span{display:inline-flex;gap:6px;align-items:center;min-height:42px;border-radius:60px;padding:0 16px;font-size:14.5px;font-weight:500;box-shadow:inset 0 0 0 1.5px var(--line)}.chip small{font-size:13px;font-weight:400}.chip input:checked+span{background:var(--blue);color:#fff;box-shadow:none}.chip input:disabled+span{opacity:.55}
+.cond{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:18px 20px;padding:18px;border-radius:16px;background:var(--bg)}.cond input,.cond select{background:#fff!important}.cond-tag{grid-column:1/-1;font-weight:600;font-size:15px;color:var(--blue)}
+.yn{display:grid;grid-template-columns:1fr auto;gap:16px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line);font-size:15px}.seg{display:inline-flex;border-radius:60px;overflow:hidden;box-shadow:inset 0 0 0 1.5px var(--line);justify-self:start}.seg span{display:grid;place-items:center;min-height:44px;padding:0 20px;font-size:14.5px;font-weight:500}.seg input:checked+span{background:var(--blue);color:#fff}.seg input:focus-visible+span{outline-offset:-3px;border-radius:60px}
+.ofac-consent{grid-column:1/-1;border-radius:16px;padding:18px;background:var(--red-soft)}.ofac-consent .t{display:flex;gap:10px;align-items:center;font-weight:700;color:var(--red-d);margin-bottom:12px}.ofac-consent svg{width:20px;height:20px}.checks{display:grid;gap:12px}.check{display:grid;grid-template-columns:22px 1fr;gap:12px;font-weight:400;font-size:14.5px;line-height:1.5}.check input{width:20px;height:20px;margin:2px 0 0}
+.note{grid-column:1/-1;font-size:14.5px;color:var(--muted);background:var(--bg);border-radius:12px;padding:12px 16px}
+.drop{border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:2px;position:relative;background:var(--bg);border:1.5px dashed #B9C8D9}.drop span{font-size:14px;color:var(--muted);font-weight:400}.drop .fname{color:var(--blue);font-weight:600}
+.pie{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:24px;padding-top:20px;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
+.demo{display:flex;gap:6px 16px;flex-wrap:wrap;align-items:center;justify-content:space-between;font-size:13.5px;color:var(--muted);padding:12px 4px 0}
+.fin h2{font-size:28px;margin-bottom:10px}.fin ol{padding-left:20px;margin:18px 0}.fin li{margin-bottom:6px}
+.ofac{position:relative;background:linear-gradient(150deg,var(--blue),var(--blue-x));color:#fff;padding:clamp(48px,6vw,88px) 0}.ofac .w{width:min(90vw,1200px);margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:64px}
+.ofac h2{font-size:clamp(34px,4.4vw,52px)}.ofac p{margin-top:18px;color:#D6E2EF;max-width:52ch}.ofac ul{list-style:none;margin:0;padding:0}.ofac li{display:grid;grid-template-columns:30px 1fr;gap:14px;padding:16px 0;border-top:1px solid rgba(255,255,255,.2)}.ofac li:first-child{border:0;padding-top:0}.ofac li svg{width:24px;height:24px;margin-top:2px}.ofac li b{display:block;font-weight:600;font-size:17px}.ofac li span{color:#D6E2EF;font-size:15px}
+.flow{display:flex;flex-wrap:wrap;gap:8px;margin:26px 0 0;padding:0;list-style:none}.flow span{padding:8px 16px;border-radius:60px;background:rgba(255,255,255,.12);font-size:14.5px;font-weight:500}.flow .on{background:var(--red);font-weight:600}
+.ofac .avi{background:var(--red);color:#fff;border-radius:16px;padding:16px 18px;font-weight:500;margin-top:24px}.ofac .leg{font-size:14px}
+footer{position:relative;background:var(--blue-x);color:#B7C7D9;font-size:14px}footer .w{width:min(90vw,1200px);margin:0 auto;padding:40px 0;display:grid;grid-template-columns:200px 1fr;gap:48px}footer img{height:44px}footer p+p{margin-top:10px}
+@media(max-width:999px){
+ .panel{left:0;right:0;top:68px;width:auto;border-radius:0;box-shadow:none;background:linear-gradient(#fff 75%,transparent);padding:10px 0 16px;overflow:visible}.panel h1,.panel .s,.panel>.selp,.paso p,.paso a{display:none!important}.paso{margin:2px 16px 0}#pb{margin:0}#pb i{height:4px}
+ .tipos{margin:0 16px 10px}#t-btn{border-radius:60px;padding:0 18px}.panel .paises{display:flex;gap:6px;overflow-x:auto;margin:0;padding:0 16px 8px;border:0;scrollbar-width:none}.panel .paises button{width:auto;flex:none;background:#fff;box-shadow:inset 0 0 0 1.5px var(--line);border-radius:60px;padding:0 14px;min-height:44px}.panel .paises button[aria-current]{background:var(--blue);color:#fff;box-shadow:none}.sello{display:none}.ct{padding:78px 20px 12px;margin-bottom:10px}.bs-l{top:14px}.sil{width:120px;height:72px;right:64px;top:8px}.panel .paises .visto:not([aria-current]) b{color:var(--red)}
+ .dock{left:50%;bottom:16px}.dock button{padding:0 12px}#pista{left:50%;bottom:80px}
+ #ficha{top:auto;left:50%;right:auto;translate:-50% 0;bottom:88px;width:min(440px,calc(100vw - 24px));max-height:38dvh}@keyframes entra{from{transform:translateY(40px);opacity:0}}
+ #inicio .in{width:min(43vw,420px)}
+ .inv{grid-template-columns:1fr;padding-top:24px;gap:26px}.iz{position:static;display:flex;flex-direction:column;text-align:center}#bola{order:-1;height:220px;margin:0 0 44px;max-width:none}.iz p{max-width:52ch;margin-inline:auto}.ofac .w{grid-template-columns:1fr;gap:40px}
+}
+@media(max-width:759px){
+ header{padding-inline:14px;gap:8px}header img{height:32px;width:auto}nav{flex:none}nav a{padding:0 13px;font-size:14px}.gr,#z-men,#z-mas{display:none!important}
+ #inicio .in{left:20px;right:20px;width:auto;bottom:auto;top:92px;justify-content:flex-start;gap:14px}#inicio h1{font-size:32px}#inicio p{font-size:16px}
+ .dock #viaje span,.dock #azar span{display:none}.dock button{padding:0 10px}.dock hr{margin:0}
+ .dos,.fields,.cond,.choices,.choices.tres{grid-template-columns:1fr}.inner{padding:20px 18px}.modo button{padding:14px 16px;font-size:15px}.choices.tres .box{padding:12px 16px}dialog{width:100vw;max-width:100vw;height:86dvh;margin:auto 0 0;border-radius:24px 24px 0 0;border-width:1px 0 0}dialog .ls{grid-template-columns:1fr;padding:8px 12px}dialog .bq{margin:0 16px}.stepper .t{display:none}.stepper .on .t{display:inline}.yn{grid-template-columns:1fr}.aviso{padding-inline:18px}.cual{padding:18px 18px 0}.pie #count{display:none}footer .w{grid-template-columns:1fr;gap:20px}
+}
+@media(max-height:760px) and (min-width:1000px){.paises button{min-height:34px}.panel{padding-top:14px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body><script>document.body.dataset.v=({"#explorar":"explorar","#invertir":"invertir"})[location.hash]||"inicio"</script>
+<header><a href="#inicio" aria-label="Realtyplus, inicio"><img id="logo" alt="Realtyplus" width="86" height="40"></a>
+<nav aria-label="Principal"><a href="#explorar" data-nav="explorar">Explorar<span class="gr">&nbsp;el mapa</span></a><a href="#invertir" data-nav="invertir">Invertir o vender</a></nav></header>
+
+<div id="stage"><canvas id="gl" tabindex="0" aria-label="Globo con los activos. Use las flechas para girarlo y las teclas más y menos para acercarlo."></canvas><canvas id="ov" aria-hidden="true"></canvas><div id="pins"></div><button type="button" id="irmapa">Explorar el mapa</button><p id="sinweb">Su navegador no puede mostrar el globo. Los activos siguen disponibles en la lista de países.</p></div>
+
+<section id="inicio"><div class="in"><h1>Oportunidades de inversión en nueve países</h1><p>Recorra nuestra cartera en el mapa, o cuéntenos qué busca y hablamos.</p><div class="ctas"><a class="btn btn-red" href="#explorar">Explorar el mapa</a><a class="btn btn-line" href="#invertir">Invertir o vender</a></div></div></section>
+
+<section id="explorar" aria-label="Explorar el mapa">
+ <div class="panel"><h1>Explorar el mapa</h1><p class="s" id="tot" aria-live="polite"></p>
+  <div class="tipos"><button type="button" id="t-btn" aria-expanded="false" aria-controls="t-lista"><span>Todos los tipos</span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div id="t-lista" role="group" aria-label="Tipos de activo" hidden><div></div></div></div>
+  <select class="selp" id="banda" aria-label="Precio"><option value="0">Cualquier precio</option><option value="1">Hasta 5 millones</option><option value="2">Entre 5 y 30 millones</option><option value="3">Más de 30 millones</option></select>
+  <div class="paises"></div>
+  <div class="paso" id="paso"><p id="pn"></p><div id="pb"></div><a class="btn btn-red" href="#invertir">Cuéntenos qué le interesa</a></div></div>
+ <p id="pista">Arrastre para girar el mundo y pulse un punto rojo</p>
+ <div class="dock"><button id="viaje" aria-pressed="false" aria-label="Viaje guiado"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg><span>Viaje guiado</span></button>
+ <button id="azar" aria-label="Sorpréndame"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg><span>Sorpréndame</span></button><hr>
+ <div class="seg2" role="group" aria-label="Forma del mapa"><button data-m="globo" aria-pressed="true">Globo</button><button data-m="plano" aria-pressed="false">Plano</button></div><hr>
+ <button class="ic" id="z-men" aria-label="Alejar"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14"/></svg></button><button class="ic" id="todo" aria-label="Ver todo el mundo"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3.6 6 3.6 9S15 18 12 21c-3-3-3.6-6-3.6-9S9 6 12 3z"/></svg></button><button class="ic" id="z-mas" aria-label="Acercar"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14M12 5v14"/></svg></button></div>
+ <aside id="ficha" aria-live="polite" hidden></aside>
+</section>
+
+<main id="invertir">
+ <div class="inv"><div class="iz"><h1>Cuéntenos qué busca</h1><p>Tanto si quiere comprar como si quiere vender o financiar un proyecto, déjenos su contacto y hablamos.</p><div id="bola" aria-hidden="true"></div></div>
+ <div class="der"><div class="tarj" id="tarj">
+  <div class="modo" role="tablist"><button role="tab" id="tab-c" aria-selected="true" aria-controls="rap">Dejar mi contacto<span>Un minuto</span></button><button role="tab" id="tab-s" aria-selected="false" aria-controls="comp">Presentar una operación<span>Unos 8 minutos</span></button></div>
+  <div class="aviso" id="aviso" hidden><span></span><button type="button" class="x" aria-label="Quitar"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="inner" id="rap" role="tabpanel" aria-labelledby="tab-c"><form id="fr" novalidate>
+   <fieldset class="g" id="g-q"><legend>¿Qué quiere hacer?</legend><div class="choices tres"><label class="choice"><input type="radio" name="q" value="comprar" checked><span class="box"><b>Comprar o invertir</b><span>Busco activos o proyectos</span></span></label><label class="choice"><input type="radio" name="q" value="vender"><span class="box"><b>Vender</b><span>Tengo un activo y busco comprador</span></span></label><label class="choice"><input type="radio" name="q" value="reformar"><span class="box"><b>Buscar financiación</b><span>Para comprar, reformar o ampliar</span></span></label></div></fieldset>
+   <div class="g" id="eleg"></div>
+   <fieldset class="g"><legend>¿Cómo le contactamos?</legend><div class="fields">
+   <div class="field"><label for="r-n">Nombre y apellidos <span class="req">*</span></label><input type="text" id="r-n" required autocomplete="name"></div>
+   <div class="field"><label for="r-e">Empresa o fondo</label><input type="text" id="r-e" autocomplete="organization"></div>
+   <div class="field"><label for="r-m">Correo electrónico <span class="req">*</span></label><input type="email" id="r-m" required autocomplete="email"></div>
+   <div class="field"><label for="r-t">Teléfono o WhatsApp</label><input type="tel" id="r-t" autocomplete="tel"></div>
+   <div class="field full"><label for="r-x">¿Quiere contarnos algo más?</label><textarea id="r-x" placeholder="Importe aproximado, plazos o lo que necesite"></textarea></div>
+   <label class="check full"><input type="checkbox" id="r-p" required><span>He leído la política de privacidad y acepto que Realtyplus me contacte. <span class="req">*</span></span></label></div></fieldset>
+   <p id="vnota" hidden>En Venezuela, antes de enviarle fichas o precios verificamos sus datos contra las listas de sanciones de la OFAC (SDN).</p>
+   <div class="pie"><span>Le respondemos por correo o por teléfono.</span><button type="submit" class="btn btn-red" id="r-ok">Dejar mi contacto</button></div></form></div>
+  <div class="inner" id="comp" role="tabpanel" aria-labelledby="tab-s" hidden><div id="huecoS"></div><div class="ofac-bar" id="obar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg><span>Los datos de esta solicitud se <b>verificarán contra la lista SDN de la OFAC</b> antes de su análisis.</span></div>
+   <div class="stepper" id="stepper"></div>
+   <form id="f" novalidate>
+<!-- PASO 1 -->
+          <fieldset class="step" data-title="Objetivo">
+            <legend>Su objetivo</legend>
+            <p class="intro">Díganos qué quiere hacer con el activo. Las preguntas siguientes se adaptan a su respuesta.</p>
+            <div class="fields">
+              <div class="field full">
+                <span class="lbl">¿Qué quiere hacer? <span class="req">*</span></span>
+                <div class="choices">
+                  <label class="choice"><input type="radio" name="objetivo" id="o-comprar" value="comprar" checked required><span class="box"><b>Comprar un activo</b><span>Quiero comprar y necesito financiación para la compra o la reforma</span></span></label>
+                  <label class="choice"><input type="radio" name="objetivo" id="o-vender" value="vender"><span class="box"><b>Vender mi activo</b><span>Busco un comprador que llegue con la financiación resuelta</span></span></label>
+                  <label class="choice"><input type="radio" name="objetivo" id="o-reformar" value="reformar"><span class="box"><b>Reformar o reactivar mi activo</b><span>Quiero quedármelo y financiar la reforma, la reapertura o la ampliación</span></span></label>
+                  <label class="choice"><input type="radio" name="objetivo" id="o-nose" value="nose"><span class="box"><b>Aún no lo sé</b><span>Soy propietario y quiero comparar vender ahora o reformar y vender más adelante</span></span></label>
+                </div>
+              </div>
+              <label class="check full"><input type="checkbox" name="intermediario" id="intermediario" value="si"><span>Presento esta operación <b>en nombre de un cliente</b> (asesor, broker o family office).</span></label>
+              <div class="field full">
+                <span class="lbl">Sector del activo <span class="req">*</span></span>
+                <div class="chips">
+                  <label class="chip"><input type="radio" name="sector" id="s-hotel" value="hotel" checked required><span>Hotelería</span></label>
+                  <label class="chip" data-if="terr=mundo"><input type="radio" name="sector" id="s-suelo" value="suelo"><span>Terrenos</span></label><label class="chip" data-if="terr=mundo"><input type="radio" name="sector" id="s-comercial" value="comercial"><span>Comercial</span></label><label class="chip" data-if="terr=mundo"><input type="radio" name="sector" id="s-vino" value="vino"><span>Bodegas y viñedos</span></label><label class="chip" data-if="terr=mundo"><input type="radio" name="sector" id="s-energia" value="energia"><span>Energía</span></label><label class="chip" data-if="terr=mundo"><input type="radio" name="sector" id="s-otro" value="otro"><span>Otro</span></label><label class="chip" data-if="terr=ve"><input type="radio" name="sector" id="s-oil" value="oil"><span>Petróleo y gas</span></label>
+                  <label class="chip" data-if="terr=ve"><input type="radio" name="sector" id="s-trans" value="trans" disabled><span>Transporte <small>pronto</small></span></label>
+                  <label class="chip" data-if="terr=ve"><input type="radio" name="sector" id="s-salud" value="salud" disabled><span>Salud <small>pronto</small></span></label>
+                </div>
+              </div>
+              <div class="field">
+                <span class="lbl">Solicita como <span class="req">*</span></span>
+                <div class="seg">
+                  <label><input type="radio" name="persona" id="pe-fisica" value="fisica" required><span>Persona física</span></label>
+                  <label><input type="radio" name="persona" id="pe-empresa" value="empresa" checked><span>Empresa</span></label>
+                </div>
+              </div>
+            </div>
+          </fieldset>
+
+          <!-- PASO 2 -->
+          <fieldset class="step" data-title="Contacto">
+            <legend>Datos de contacto</legend>
+            <p class="intro">Escriba su nombre tal como figura en el pasaporte.</p>
+            <div class="fields">
+              <div class="field"><label for="nombre">Nombre y apellidos <span class="req">*</span></label><input type="text" id="nombre" required placeholder="Como figura en el pasaporte" autocomplete="name"></div>
+              <div class="field"><label for="email">Correo electrónico <span class="req">*</span></label><input type="email" id="email" required placeholder="nombre@empresa.com" autocomplete="email"></div>
+              <div class="field"><label for="tel">Teléfono o WhatsApp <span class="req">*</span></label><input type="tel" id="tel" required placeholder="+34 600 000 000" autocomplete="tel"></div>
+              <div class="field"><label for="residencia">País de residencia <span class="req">*</span></label><input type="text" id="residencia" required placeholder="Estados Unidos"></div>
+              <div class="field"><label for="nacionalidad">Nacionalidad o nacionalidades <span class="req">*</span></label><input type="text" id="nacionalidad" required placeholder="Española"></div>
+              <div class="field"><label for="origen">¿Cómo nos conoció?</label>
+                <select id="origen"><option value="">Seleccione…</option><option>Recomendación de un cliente</option><option>Broker o asesor</option><option>Evento o reunión</option><option>Redes sociales</option><option>Otro</option></select></div>
+              <div class="cond" data-if="persona=empresa">
+                <span class="cond-tag">Solo si solicita como empresa</span>
+                <div class="field"><label for="empresa">Razón social <span class="req">*</span></label><input type="text" id="empresa" required placeholder="Nombre legal de la empresa"></div>
+                <div class="field"><label for="cargo">Su cargo</label><input type="text" id="cargo" placeholder="Director general"></div>
+                <div class="field"><label for="pais-emp">País de constitución <span class="req">*</span></label><input type="text" id="pais-emp" required placeholder="Panamá"></div>
+                <div class="field"><label for="registro">Número de registro fiscal</label><input type="text" id="registro" ></div>
+              </div>
+              <div class="cond" data-if="intermediario=si">
+                <span class="cond-tag">Solo si presenta a un cliente</span>
+                <div class="field"><label for="cliente">Nombre de su cliente <span class="req">*</span></label><input type="text" id="cliente" required placeholder="Persona o empresa representada"></div>
+                <div class="field"><label for="mandato">¿Tiene mandato firmado?</label>
+                  <select id="mandato"><option value="">Seleccione…</option><option>Sí, en exclusiva</option><option>Sí, sin exclusiva</option><option>Todavía no</option></select></div>
+              </div>
+            <label class="check full" data-if="terr=mundo"><input type="checkbox" id="c-priv2" required><span>He leído la política de privacidad y acepto el tratamiento de mis datos para evaluar esta solicitud. <span class="req">*</span></span></label>
+</div>
+          </fieldset>
+
+          <!-- PASO 3 -->
+          <fieldset class="step" data-title="Operación">
+            <legend>La operación</legend>
+            <p class="intro">Cifras aproximadas. Las revisaremos con usted en el análisis.</p>
+            <div class="fields">
+              <div class="field"><label for="ubicacion">Ubicación del activo <span class="req">*</span></label><input type="text" id="ubicacion" required placeholder="Estado y ciudad, p. ej. Nueva Esparta, Porlamar"></div>
+              <div class="field"><label for="valor">Valor actual estimado del activo <span class="req">*</span></label><div class="money"><span>USD</span><input type="text" inputmode="numeric" id="valor" required placeholder="12.400.000"></div></div>
+
+              <div class="cond" data-if="objetivo=comprar">
+                <span class="cond-tag">Comprar un activo</span>
+                <div class="field"><label for="importe">Financiación que necesita <span class="req">*</span></label><div class="money"><span>USD</span><input type="text" inputmode="numeric" id="importe" required placeholder="7.500.000"></div></div>
+                <div class="field"><label for="aporte">Aportación propia disponible</label>
+                  <select id="aporte"><option value="">Seleccione…</option><option>Menos del 20 %</option><option>20 – 35 %</option><option>35 – 50 %</option><option>Más del 50 %</option></select></div>
+                <div class="field full"><span class="lbl">Uso de la financiación</span>
+                  <div class="chips">
+                    <label class="chip"><input type="checkbox" id="u-compra" checked><span>Compra</span></label>
+                    <label class="chip"><input type="checkbox" id="u-reforma"><span>Reforma</span></label>
+                    <label class="chip"><input type="checkbox" id="u-capital"><span>Capital de trabajo</span></label>
+                    <label class="chip"><input type="checkbox" id="u-refi"><span>Refinanciar deuda</span></label>
+                  </div></div>
+              </div>
+
+              <div class="cond" data-if="objetivo=vender|reformar|nose">
+                <span class="cond-tag">Propietarios</span>
+                <div class="field"><label for="titularidad">Titularidad</label>
+                  <select id="titularidad"><option value="">Seleccione…</option><option>A mi nombre</option><option>A nombre de una empresa</option><option>Varios propietarios</option></select></div>
+                <div class="field"><label for="cargas">Cargas sobre el activo</label>
+                  <select id="cargas"><option value="">Seleccione…</option><option>Libre de cargas</option><option>Hipoteca o préstamo</option><option>Embargo o litigio</option><option>Deudas fiscales o de servicios</option><option>No lo sé</option></select></div>
+              </div>
+
+              <div class="cond" data-if="objetivo=vender|nose">
+                <span class="cond-tag" data-tag-nose="Comparación · escenario venta">Vender mi activo</span>
+                <div class="field"><label for="precio">Precio de venta deseado <span class="req">*</span></label><div class="money"><span>USD</span><input type="text" inputmode="numeric" id="precio" required placeholder="9.800.000"></div></div>
+                <div class="field"><label for="motivo">¿Por qué vende ahora?</label><input type="text" id="motivo" placeholder="Necesita reforma, liquidez, relevo generacional…"></div>
+              </div>
+
+              <div class="cond" data-if="objetivo=reformar|nose">
+                <span class="cond-tag" data-tag-nose="Comparación · escenario reforma">Reformar o reactivar mi activo</span>
+                <div class="field"><label for="inversion">Inversión que necesita <span class="req">*</span></label><div class="money"><span>USD</span><input type="text" inputmode="numeric" id="inversion" required placeholder="3.500.000"></div></div>
+                <div class="field"><label for="valor-post">Valor estimado tras la reforma</label><div class="money"><span>USD</span><input type="text" inputmode="numeric" id="valor-post" placeholder="22.000.000"></div></div>
+                <div class="field full"><span class="lbl">Para qué es la financiación</span>
+                  <div class="chips">
+                    <label class="chip"><input type="checkbox" id="r-reforma" checked><span>Reforma</span></label>
+                    <label class="chip"><input type="checkbox" id="r-reapertura"><span>Reapertura</span></label>
+                    <label class="chip"><input type="checkbox" id="r-ampliacion"><span>Ampliación</span></label>
+                    <label class="chip"><input type="checkbox" id="r-capital"><span>Capital de trabajo</span></label>
+                    <label class="chip"><input type="checkbox" id="r-refi"><span>Refinanciar deuda</span></label>
+                  </div></div>
+                <div class="field full"><label for="socio-abierto">¿Estaría abierto a un socio o a vender una parte del activo?</label>
+                  <select id="socio-abierto"><option value="">Seleccione…</option><option>Sí, a un socio minoritario</option><option>Sí, incluso a vender la mayoría</option><option>No, quiero mantener el 100 %</option><option>Depende de las condiciones</option></select></div>
+              </div>
+
+              <p class="note" data-if="objetivo=nose">Con estos datos le prepararemos una comparación: lo que obtendría vendiendo ahora y lo que podría obtener reformando y vendiendo más adelante.</p>
+
+              <div class="cond" data-if="sector=hotel">
+                <span class="cond-tag">Hotelería</span>
+                <div class="field"><label for="hab">Número de habitaciones</label><input type="number" id="hab" min="1" placeholder="118"></div>
+                <div class="field"><label for="cat">Categoría</label>
+                  <select id="cat"><option value="">Seleccione…</option><option>2 estrellas</option><option>3 estrellas</option><option>4 estrellas</option><option>5 estrellas</option><option>Boutique</option><option>Resort todo incluido</option></select></div>
+                <div class="field"><label for="estado">Estado actual</label>
+                  <select id="estado"><option value="">Seleccione…</option><option>Operativo</option><option>Operativo, necesita reforma</option><option>Cerrado</option><option>En construcción o sin terminar</option></select></div>
+                <div class="field"><label for="reforma">Coste estimado de la reforma</label><div class="money"><span>USD</span><input type="text" inputmode="numeric" id="reforma" placeholder="2.000.000"></div></div>
+                <div class="field"><label for="ocupacion">Ocupación media del último año</label><div class="money"><span>%</span><input type="number" id="ocupacion" min="0" max="100" placeholder="45" style="padding-left:40px"></div></div>
+                <div class="field"><label for="adr">Precio medio por noche</label><div class="money"><span>USD</span><input type="number" id="adr" min="0" placeholder="85"></div></div>
+              </div>
+
+              <div class="cond" data-if="sector=oil">
+                <span class="cond-tag">Petróleo y gas</span>
+                <div class="field"><label for="tipo-oil">Tipo de activo</label>
+                  <select id="tipo-oil"><option value="">Seleccione…</option><option>Campo o bloque de producción</option><option>Servicios petroleros</option><option>Almacenamiento y transporte</option><option>Refino y petroquímica</option><option>Otro</option></select></div>
+                <div class="field"><label for="prod">Producción actual</label><div class="money"><span>bbl/d</span><input type="number" id="prod" min="0" placeholder="1500" style="padding-left:62px"></div></div>
+                <div class="field" data-if="terr=ve"><label for="licencia">Situación de licencias OFAC</label>
+                  <select id="licencia"><option value="">Seleccione…</option><option>Licencia específica concedida</option><option>Amparado en una licencia general</option><option>Solicitud en trámite</option><option>No lo sé</option></select></div>
+                <div class="field" data-if="terr=ve"><label for="socio">¿Hay un socio estatal (PDVSA o filial)?</label>
+                  <select id="socio"><option value="">Seleccione…</option><option>Sí</option><option>No</option><option>No lo sé</option></select></div>
+              </div>
+
+              <div class="field"><label for="plazo">¿Cuándo quiere cerrar la operación?</label>
+                <select id="plazo"><option value="">Seleccione…</option><option>En menos de 6 meses</option><option>Entre 6 y 12 meses</option><option>En más de 12 meses</option></select></div>
+              <div class="field full"><label for="desc">Descripción breve <span class="hint">· máx. 600 caracteres</span></label><textarea id="desc" maxlength="600" placeholder="Qué es el activo, en qué estado está y qué plan tiene para él."></textarea></div>
+            </div>
+          </fieldset>
+
+          <!-- PASO 4 -->
+          <fieldset class="step" data-title="Verificación">
+            <legend>Verificación OFAC y origen de fondos</legend>
+            <p class="intro">Preguntas obligatorias para cualquier operación.</p>
+            <div class="fields">
+              <div class="cond" data-if="objetivo=vender|reformar|nose">
+                <span class="cond-tag">Propietarios · origen del activo</span>
+                <div class="field"><label for="adquisicion">¿Cómo adquirió el activo? <span class="req">*</span></label>
+                  <select id="adquisicion" required><option value="">Seleccione…</option><option>Compra a un particular o empresa privada</option><option>Herencia o donación</option><option>Construcción propia</option><option>Compra o adjudicación del Estado</option><option>Otra</option></select></div>
+                <div class="field"><label for="anio-adq">Año de adquisición <span class="req">*</span></label><input type="number" id="anio-adq" required min="1900" max="2026" placeholder="2004"></div>
+              </div>
+              <div class="field full"><span class="lbl">Origen de su aportación propia <span class="hint">· si la hay</span></span>
+                <div class="chips">
+                  <label class="chip"><input type="checkbox" id="o-emp"><span>Actividad empresarial</span></label>
+                  <label class="chip"><input type="checkbox" id="o-venta"><span>Venta de activos</span></label>
+                  <label class="chip"><input type="checkbox" id="o-inv"><span>Inversiones financieras</span></label>
+                  <label class="chip"><input type="checkbox" id="o-her"><span>Herencia o donación</span></label>
+                  <label class="chip"><input type="checkbox" id="o-otro"><span>Otro</span></label>
+                </div></div>
+              <div class="field"><label for="banco-pais">País del banco donde están los fondos <span class="req">*</span></label><input type="text" id="banco-pais" required placeholder="Estados Unidos, Suiza, España…"></div>
+              <div class="field"><label for="benef">Beneficiarios finales con un 25 % o más</label><input type="text" id="benef" placeholder="Nombres, si los hay además de usted"></div>
+
+              <div class="full">
+                <div class="yn"><p>¿Usted, un familiar directo o un socio cercano ocupa o ha ocupado un cargo público relevante, en cualquier país?</p>
+                  <div class="seg"><label><input type="radio" name="pep" id="pep-si" value="si"><span>Sí</span></label><label><input type="radio" name="pep" id="pep-no" value="no"><span>No</span></label></div></div>
+                <div class="yn" data-if="terr=ve"><p>¿Ha tenido contratos o negocios con el Estado venezolano, PDVSA o empresas públicas?</p>
+                  <div class="seg"><label><input type="radio" name="estado-vz" id="ev-si" value="si"><span>Sí</span></label><label><input type="radio" name="estado-vz" id="ev-no" value="no"><span>No</span></label></div></div>
+                <div class="yn" data-if="terr=mundo"><p>¿Ha tenido contratos o negocios con gobiernos o empresas públicas?</p><div class="seg"><label><input type="radio" name="estado-mu" id="evm-si" value="si"><span>Sí</span></label><label><input type="radio" name="estado-mu" id="evm-no" value="no"><span>No</span></label></div></div>
+<div class="yn" style="border-bottom:0"><p>¿Alguna persona o empresa vinculada a la operación figura, o ha figurado, en una lista de sanciones?</p>
+                  <div class="seg"><label><input type="radio" name="sanc" id="sa-si" value="si"><span>Sí</span></label><label><input type="radio" name="sanc" id="sa-no" value="no"><span>No</span></label></div></div>
+              </div>
+
+              <p class="note">Responder «sí» no descarta la solicitud: activa una revisión reforzada. Ocultar información sí la descarta.</p>
+
+              <div class="ofac-consent">
+                <div class="t"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3 4 6v6c0 4.6 3.4 8.4 8 9 4.6-.6 8-4.4 8-9V6l-8-3Z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>Autorización de verificación OFAC</div>
+                <div class="checks">
+                  <label class="check"><input type="checkbox" id="c-ofac" required><span>Autorizo que se verifiquen mis datos, los de la empresa y los de sus beneficiarios finales contra la lista SDN de la OFAC y las listas de sanciones de la UE, la ONU y el Reino Unido, y contra bases de personas expuestas políticamente. <span class="req">*</span></span></label>
+                  <label class="check"><input type="checkbox" id="c-veraz" required><span>Declaro que la información es veraz y que los fondos tienen un origen lícito que puedo acreditar. <span class="req">*</span></span></label>
+                  <label class="check"><input type="checkbox" id="c-priv" required><span>He leído la política de privacidad y acepto el tratamiento de mis datos para evaluar esta solicitud. <span class="req">*</span></span></label>
+                </div>
+              </div>
+            </div>
+          </fieldset>
+
+          <!-- PASO 5 -->
+          <fieldset class="step" data-title="Documentos">
+            <legend>Documentos (opcional)</legend>
+            <p class="intro">Puede enviarlos ahora o más tarde. Si seguimos adelante, se los pediremos.</p>
+            <div class="fields">
+              <label class="drop" for="d-id"><input type="file" id="d-id" accept=".pdf,.jpg,.png"><b>Pasaporte o documento de identidad</b><span>PDF, JPG o PNG</span><span class="fname"></span></label>
+              <label class="drop" for="d-dossier"><input type="file" id="d-dossier" accept=".pdf"><b>Dossier del activo</b><span>Fotos, planos, cuentas de explotación</span><span class="fname"></span></label>
+              <label class="drop" for="d-fondos"><input type="file" id="d-fondos" accept=".pdf"><b>Prueba de fondos</b><span>Certificado bancario reciente</span><span class="fname"></span></label>
+              <label class="drop" for="d-emp"><input type="file" id="d-emp" accept=".pdf"><b>Documentos de la empresa</b><span>Escritura y registro de accionistas</span><span class="fname"></span></label>
+            </div>
+          </fieldset>
+
+          
+    <div class="pie"><button type="button" class="btn btn-text" id="back">Anterior</button><span id="count"></span><button type="button" class="btn btn-red" id="next">Continuar</button></div>
+   </form></div>
+  <div class="inner fin" id="fin" hidden><h2 tabindex="-1"></h2><p></p><ol></ol><button type="button" class="btn btn-line" id="otra">Volver al formulario</button></div>
+ </div>
+ <div class="demo"><span>Prototipo: no envía ni guarda ningún dato.</span><button type="button" class="lnk" id="ejemplo">Rellenar con datos de ejemplo</button></div></div></div>
+
+ <section class="ofac" id="ofac"><div class="w"><div><h2>Verificación OFAC</h2><p>La OFAC es la oficina del Departamento del Tesoro de EE. UU. que publica la lista de personas y empresas sancionadas. Contrastamos con ella cada solicitud antes de que llegue a un analista.</p><div class="flow" aria-label="Orden del proceso"><span>Solicitud</span><span class="on">Verificación OFAC</span><span>Análisis</span><span>Propuesta</span></div><p class="leg">La verificación la realiza nuestro equipo de cumplimiento con las listas públicas de la OFAC. La OFAC no revisa solicitudes ni está asociada a esta web.</p></div>
+ <div><ul id="lof"></ul><p class="avi">Si su capital no puede justificarse o tiene vínculos con personas sancionadas, la solicitud se descarta.</p></div></div></section>
+ <footer><div class="w"><img id="logob" alt="Realtyplus" width="95" height="44"><div><p>Esta página no constituye una oferta de financiación, de valores ni de servicios de inversión. Toda financiación está sujeta a análisis, diligencia debida y aprobación.</p><p id="pleg"></p></div></div></footer>
+</main>
+<dialog id="dlg" aria-labelledby="dlg-t"></dialog>
+<script src="datos.js"></script>
+<script src="paises.js"></script>
+<script src="globo.js"></script>
+<script src="form.js"></script>
+</body></html>
