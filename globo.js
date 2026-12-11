@@ -1,6 +1,7 @@
 /* Globo interactivo Realtyplus: WebGL2 (tierra) + líneas + pines HTML */
 {
 const RP=window.RP, $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const T=window.T;
 const rad=Math.PI/180, TAU=Math.PI*2, clamp=(v,a,b)=>Math.min(b,Math.max(a,v)), wrap=a=>a-TAU*Math.round(a/TAU);
 const merc=l=>Math.log(Math.tan(Math.PI/4+clamp(l,-1.48,1.48)/2)), calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const A=RP.act.map((a,i)=>({i,ref:a[0],ciudad:a[1],pais:a[2],lat:a[3]*rad,lon:a[4]*rad,g:a[5],tipo:a[6],hab:a[7],banda:a[8],mon:a[9]}));
@@ -23,14 +24,14 @@ let view='inicio', dirty=true, anim=null, touched=false, sel=null, tour=null, fi
 const visit=new Set();
 
 /* ---------- encuadre por apartado ---------- */
-const wide=()=>W>=1000;
+const wide=()=>W>=1000, col=()=>view==='invertir'||view==='nosotros';
 function frame(){
   if(view==='explorar'){
     if(wide()) return {cx:300+(W-300-(sel?344:0))/2,cy:HD+(H-HD-76)/2,r:Math.min(W-340,H-HD-100)*.455,fw:(W-340)/TAU};
     return {cx:W/2,cy:HD+112+(H-HD-112-84-(sel?H*.38:0))/2,r:Math.min(W-28,H-HD-214)*.48,fw:(W-8)/TAU};
   }
-  if(view==='invertir'){
-    const b=$('#bola').getBoundingClientRect(),r=Math.max(60,Math.min(b.width*.5,b.height*.5)-6);return {cx:b.left+b.width/2,cy:b.top+b.height/2,r};
+  if(col()){
+    const b=$(view==='invertir'?'#bola':'#bola2').getBoundingClientRect(),r=Math.max(60,Math.min(b.width*.5,b.height*.5)-6);return {cx:b.left+b.width/2,cy:b.top+b.height/2,r};
   }
   if(W<760){const y=$('#inicio .in').getBoundingClientRect().bottom+10,r=Math.max(90,Math.min(W*.45,(H-y)/2-14));return {cx:W/2,cy:y+(H-y)/2,r}}
   const r=Math.min(W*.27,(H-HD)*.44);return {cx:W-r-Math.max(W*.05,(W-1280)/2),cy:HD+(H-HD)*.5,r};
@@ -156,14 +157,14 @@ const cerca=(l,v)=>l.reduce((m,a)=>ang(a.v,v)<ang(m.v,v)?a:m);
 RP.labels.forEach(l=>l.v=vec(l[1]*rad,l[2]*rad));RP.cities.forEach(l=>l.v=vec(l[1]*rad,l[2]*rad));
 function drawOv(now){
   ox.setTransform(DPR,0,0,DPR,0,0);ox.clearRect(0,0,W,H);
-  if(view!=='invertir'&&document.body.classList.contains('listo')){
+  if(!col()&&document.body.classList.contains('listo')){
     const pd=cam.k*rad*(cam.flat?1/Math.cos(cam.lat):1),taken=boxes.slice();
     const put=(txt,x,y,f,al,left)=>{ox.font=f;const w=ox.measureText(txt).width,b=left?[x+7,y-8,x+11+w,y+8]:[x-w/2-4,y-9,x+w/2+4,y+9];
       for(const t of taken)if(!(b[2]<t[0]||b[0]>t[2]||b[3]<t[1]||b[1]>t[3]))return false;taken.push(b);ox.globalAlpha=al;ox.lineJoin='round';ox.lineWidth=3;ox.strokeStyle='rgba(0,50,100,.92)';ox.fillStyle='#fff';ox.textBaseline='middle';ox.textAlign=left?'left':'center';const X=left?x+9:x;ox.strokeText(txt,X,y);ox.fillText(txt,X,y);return true};
     const mx=pd>28?6:pd>13?4:pd>8?3:2;
     if(pd>2.7)for(const l of RP.labels){if(!l[4]&&l[3]>mx)continue;const [x,y,z]=proj(l.v);if(z<.55||x<0||x>W||y<HD||y>H)continue;
-      const al=clamp((z-.5)*8,0,1),f=l[4]?'600 12.5px Poppins':'500 11px Poppins';for(const d of l[4]?[0,30,-30,44]:[0])if(put(l[0],x,y+d,f,al))break}
-    if(pd>24)for(const c of RP.cities){if(c[3]>(pd>50?6:3))continue;const [x,y,z]=proj(c.v);if(z<.3||x<0||x>W||y<HD||y>H)continue;if(put(c[0],x,y,'500 11.5px Poppins',.95,1)){ox.beginPath();ox.arc(x,y,2.6,0,TAU);ox.fillStyle='#fff';ox.strokeStyle='#003F79';ox.lineWidth=1.5;ox.fill();ox.stroke()}}
+      const al=clamp((z-.5)*8,0,1),f=l[4]?'600 12.5px Poppins':'500 11px Poppins';for(const d of l[4]?[0,30,-30,44]:[0])if(put(T(l[0]),x,y+d,f,al))break}
+    if(pd>24)for(const c of RP.cities){if(c[3]>(pd>50?6:3))continue;const [x,y,z]=proj(c.v);if(z<.3||x<0||x>W||y<HD||y>H)continue;if(put(T(c[0]),x,y,'500 11.5px Poppins',.95,1)){ox.beginPath();ox.arc(x,y,2.6,0,TAU);ox.fillStyle='#fff';ox.strokeStyle='#003F79';ox.lineWidth=1.5;ox.fill();ox.stroke()}}
     ox.globalAlpha=1;
   }
   if(arc){const age=now-arc.t0,e=ease(clamp(age/arc.d,0,1)),fade=clamp(1-(age-arc.d-(arc.va?100:300))/(arc.va?600:900),0,1);if(fade<=0)arc=null;else{
@@ -189,13 +190,13 @@ function flyTo(lon,lat,k,o={}){
 let fy='';
 function step(now){
   /* en «Invertir o vender» el globo ocupa su hueco en la columna: sube con la página y nada lo tapa */
-  if(view==='invertir'){const f=frame(),h=f.cx+'|'+f.cy+'|'+f.r;if(anim){anim.cx1=f.cx;anim.cy1=f.cy;anim.k1=f.r}else if(h!==fy||cam.k!==f.r){cam.cx=f.cx;cam.cy=f.cy;cam.k=f.r;dirty=true}fy=h}
+  if(col()){const f=frame(),h=f.cx+'|'+f.cy+'|'+f.r;if(anim){anim.cx1=f.cx;anim.cy1=f.cy;anim.k1=f.r}else if(h!==fy||cam.k!==f.r){cam.cx=f.cx;cam.cy=f.cy;cam.k=f.r;dirty=true}fy=h}
   if(anim){const m=anim,t=clamp((now-m.t0)/m.d,0,1),e=ease(t),p=toLL(slerp(m.a,m.b,e));cam.lon=p.lon;cam.lat=p.lat;
     let lk=Math.log(m.k0)+(Math.log(m.k1)-Math.log(m.k0))*e;if(m.dip)lk-=m.dip*Math.sin(Math.PI*e)*Math.max(0,Math.min(Math.log(m.k0),Math.log(m.k1))-Math.log(m.kl));cam.k=Math.exp(lk);
     cam.cx=m.cx0+(m.cx1-m.cx0)*e;cam.cy=m.cy0+(m.cy1-m.cy0)*e;dirty=true;if(t>=1)anim=null;
   }else if(!drag){
     if(Math.hypot(...vel)>.00004){cam.lon+=vel[0];cam.lat=clamp(cam.lat+vel[1],-1.35,1.35);vel=vel.map(x=>x*.945);dirty=true}
-    else if(spin&&!cam.flat&&(view==='inicio'||(view==='explorar'&&!touched)||(view==='invertir'&&!foco))){cam.lon+=.0016;dirty=true}
+    else if(spin&&!cam.flat&&(view==='inicio'||(view==='explorar'&&!touched)||view==='nosotros'||(view==='invertir'&&!foco))){cam.lon+=.0016;dirty=true}
   }
   if(dirty){dirty=false;if(view==='invertir'){const b=$('#irmapa');b.style.left=cam.cx+'px';b.style.top=cam.cy+cam.k+4+'px'}regroup();drawGL();drawPins();drawOv(now)}
   requestAnimationFrame(step);
@@ -206,7 +207,7 @@ let drag=null,vel=[0,0];const ptr=new Map();
 function stop(){touched=true;anim=null;vel=[0,0];pausa(true)}
 function moveBy(dx,dy){const cs=cam.flat?1:Math.max(.35,Math.cos(cam.lat));const a=-dx/cam.k/cs,b=dy/cam.k*(cam.flat?Math.cos(cam.lat):1);cam.lon=wrap(cam.lon+a);cam.lat=clamp(cam.lat+b,cam.flat?-1.2:-1.35,cam.flat?1.25:1.35);vel=[a,b];dirty=true}
 function zoomAt(x,y,f){const p=unproj(x,y);cam.k=clamp(cam.k*f,kMin(),kMax);const q=p&&unproj(x,y);if(q){cam.lon=wrap(cam.lon+p.lon-q.lon);cam.lat=clamp(cam.lat+p.lat-q.lat,-1.35,1.35)}dirty=true}
-stage.addEventListener('pointerdown',e=>{if(e.target.closest('.pin')||view==='invertir')return;stage.setPointerCapture(e.pointerId);ptr.set(e.pointerId,[e.clientX,e.clientY]);stop();drag=true;stage.classList.add('tirando');hint()});
+stage.addEventListener('pointerdown',e=>{if(e.target.closest('.pin')||col())return;stage.setPointerCapture(e.pointerId);ptr.set(e.pointerId,[e.clientX,e.clientY]);stop();drag=true;stage.classList.add('tirando');hint()});
 stage.addEventListener('pointermove',e=>{if(!ptr.has(e.pointerId))return;const o=ptr.get(e.pointerId),n=[e.clientX,e.clientY];
   if(ptr.size===2&&view==='explorar'){const other=[...ptr].find(p=>p[0]!==e.pointerId)[1],d0=Math.hypot(o[0]-other[0],o[1]-other[1]),d1=Math.hypot(n[0]-other[0],n[1]-other[1]);zoomAt((n[0]+other[0])/2,(n[1]+other[1])/2,d1/d0);moveBy((n[0]-o[0])/2,(n[1]-o[1])/2)}
   else moveBy(n[0]-o[0],n[1]-o[1]);ptr.set(e.pointerId,n);last=performance.now()});
@@ -255,7 +256,7 @@ const cab=(ps,tit,sub,uno)=>'<div class="ct">'+(ps.length===1?silueta(ps[0],uno)
 const X='<button class="x" aria-label="Cerrar"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
 
 /* ---------- países, filtros y botones ---------- */
-const paisesDe=()=>{const h=[...new Set(A.map(a=>a.pais))];return ['VE','DO','US','MX','AR','CL','PY','ES','GR'].filter(c=>h.includes(c)).concat(h.filter(c=>!'VE DO US MX AR CL PY ES GR'.split(' ').includes(c)))};
+const paisesDe=()=>{const h=[...new Set(A.map(a=>a.pais))];return ['VE','DO','US','MX','CO','AR','CL','PY','ES','GR'].filter(c=>h.includes(c)).concat(h.filter(c=>!'VE DO US MX CO AR CL PY ES GR'.split(' ').includes(c)))};
 let ORD=paisesDe();
 function paintPaises(){const ac=activos();
   $$('.paises').forEach(u=>u.innerHTML=ORD.map(c=>{const n=ac.filter(a=>a.pais===c).length,cur=sel&&sel.items.every(a=>a.pais===c);return '<button data-p="'+c+'"'+(n?'':' disabled')+(cur?' aria-current="true"':'')+' class="'+(visit.has(c)?'visto':'')+'">'+ban(c)+'<span>'+RP.cn[c]+'</span><b>'+n+'</b></button>'}).join(''));
@@ -275,7 +276,7 @@ tl.querySelector('div').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)r
 document.addEventListener('pointerdown',e=>{if(!tl.hidden&&!e.target.closest('.tipos'))abreT(false)});
 tl.parentElement.addEventListener('keydown',e=>{const l=[...tl.querySelectorAll('button')];if(e.key==='Escape'&&!tl.hidden){e.stopPropagation();abreT(false);tb.focus()}else if((e.key==='ArrowDown'||e.key==='ArrowUp')&&!tl.hidden){e.preventDefault();const i=l.indexOf(document.activeElement);l[(i+(e.key==='ArrowDown'?1:-1)+l.length)%l.length].focus()}});
 /* lo que hará la web real al publicar o retirar un activo: lista, mapa y formulario se ponen al día */
-window.catalogo={add(x){const a={hab:'',banda:0,mon:'EUR',g:0,...x,i:A.length,lat:x.lat*rad,lon:x.lon*rad,nuevo:true};a.v=vec(a.lon,a.lat);a.cat=catDe(a);A.push(a);alDia()},
+window.catalogo={add(x){if(x.nombrePais&&!RP.cn[x.pais])RP.cn[x.pais]=x.nombrePais;RP.act.push([x.ref,x.ciudad,x.pais,x.lat,x.lon,0,x.tipo,x.hab||'',x.banda||0,x.mon||'EUR']);const a={hab:'',banda:0,mon:'EUR',g:0,...x,i:A.length,lat:x.lat*rad,lon:x.lon*rad,nuevo:x.nuevo!==false};a.v=vec(a.lon,a.lat);a.cat=catDe(a);A.push(a);alDia()},
   quitaNuevos(){for(let i=A.length-1;i>=0;i--)if(A[i].nuevo){if(prevA===A[i])prevA=null;A.splice(i,1)}arc=null;filtro=new Set([...filtro].filter(t=>A.some(a=>a.cat===t)));alDia()}};
 function alDia(){ORD=paisesDe();refil();paintTipos();dispatchEvent(new Event('catalogo'))}
 
@@ -305,10 +306,10 @@ function setFlat(v){if(!!cam.flat===v)return;stopSoft();stage.classList.add('cam
 
 /* ---------- apartados ---------- */
 function go(v,push=true){
-  if(!['inicio','explorar','invertir'].includes(v))v='inicio';const ch=v!==view;view=v;document.body.dataset.v=v;
+  if(!['inicio','explorar','invertir','nosotros'].includes(v))v='inicio';const ch=v!==view;view=v;document.body.dataset.v=v;
   if(push&&location.hash.slice(1)!==v)location.hash=v;$$('[data-nav]').forEach(a=>a.dataset.nav===v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   if(v!=='explorar'){endTour();if(cam.flat){cam.flat=0;$$('[data-m]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.m==='globo'))}sel=null;render()}
-  if(ch){scrollTo(0,0);const f=frame();if(v==='invertir')lugar(foco);else flyTo(cam.lon,v==='inicio'?.24:cam.lat,f.r,{dip:false,d:1000})}
+  if(ch){scrollTo(0,0);const f=frame();if(v==='invertir')lugar(foco);else if(v==='nosotros'){foco='';regroup(true);flyTo(cam.lon,.24,f.r,{dip:false,d:900})}else flyTo(cam.lon,v==='inicio'?.24:cam.lat,f.r,{dip:false,d:1000})}
   regroup(true);dirty=true;
 }
 function lugar(c){foco=c;regroup(true);dirty=true;if(view!=='invertir')return;const f=frame(),it=A.filter(a=>a.pais===c);
@@ -319,7 +320,7 @@ stage.addEventListener('pointerdown',()=>movido=0,true);stage.addEventListener('
 stage.addEventListener('click',e=>{if(view!=='explorar'&&movido<8&&!e.target.closest('button')&&unproj(e.clientX,e.clientY))alMapa()});
 stage.addEventListener('pointermove',e=>stage.classList.toggle('sobre',view!=='explorar'&&!!unproj(e.clientX,e.clientY)));
 $('#irmapa').onclick=e=>{e.stopPropagation();alMapa()};
-window.globo={go,lugar};
+window.globo={go,lugar,pinta(){dirty=true},ban,filtra(t){banda=0;$('#banda').value='0';filtro=new Set([t]);refil();go('explorar')}};
 addEventListener('hashchange',()=>go(location.hash.slice(1),false));
 addEventListener('resize',resize);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sel&&!e.defaultPrevented)closeF()});

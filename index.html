@@ -33,10 +33,10 @@ nav a{display:flex;align-items:center;min-height:44px;padding:0 18px;border-radi
 .pin.sel{z-index:3}.pin.sel i{background:#fff;color:var(--red);border-color:var(--red)}
 .pin.sel.uno::after{content:"";position:absolute;left:calc(var(--s)/-2);top:calc(var(--s)/-2);width:var(--s);height:var(--s);border-radius:50%;border:2px solid #fff;animation:onda 1.6s var(--out) infinite;pointer-events:none}
 @keyframes onda{from{transform:scale(1);opacity:.9}to{transform:scale(2.3);opacity:0}}
-.pin.apag{display:none}[data-v=invertir] .pin i{transform:scale(.62)}
+.pin.apag{display:none}[data-v=invertir] .pin i,[data-v=nosotros] .pin i{transform:scale(.62)}
 .pin[data-t]:hover{z-index:4}
 @media(hover:hover){.pin:hover b,.pin:hover:not(.sel)::after{content:attr(data-t);position:absolute;left:0;bottom:calc(var(--s)/2 + 10px);transform:translateX(-50%);background:var(--blue-x);color:#fff;font:500 13px/1.3 var(--font);padding:7px 12px;border-radius:10px;white-space:nowrap;pointer-events:none}}
-[data-v=invertir] #stage{touch-action:pan-y}#stage.sobre{cursor:pointer}
+[data-v=invertir] #stage,[data-v=nosotros] #stage{touch-action:pan-y}#stage.sobre{cursor:pointer}
 #irmapa{display:none;position:absolute;translate:-50% -50%;min-height:44px;border:0;border-radius:60px;padding:0 20px;background:#fff;color:var(--blue);font-weight:600;font-size:15px;box-shadow:var(--sh);white-space:nowrap;transition:background .18s}[data-v=invertir] #irmapa{display:block}#irmapa:hover,.sobre #irmapa{background:var(--blue);color:#fff}
 #invertir{pointer-events:none}#invertir .iz>:not(#bola),#invertir .der,.ofac,footer{pointer-events:auto}
 .singl #sinweb{display:block}#sinweb{display:none;position:absolute;left:50%;top:50%;translate:-50% -50%;max-width:320px;text-align:center}
@@ -125,6 +125,17 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:0;border
 .flow{display:flex;flex-wrap:wrap;gap:8px;margin:26px 0 0;padding:0;list-style:none}.flow span{padding:8px 16px;border-radius:60px;background:rgba(255,255,255,.12);font-size:14.5px;font-weight:500}.flow .on{background:var(--red);font-weight:600}
 .ofac .avi{background:var(--red);color:#fff;border-radius:16px;padding:16px 18px;font-weight:500;margin-top:24px}.ofac .leg{font-size:14px}
 footer{position:relative;background:var(--blue-x);color:#B7C7D9;font-size:14px}footer .w{width:min(90vw,1200px);margin:0 auto;padding:40px 0;display:grid;grid-template-columns:200px 1fr;gap:48px}footer img{height:44px}footer p+p{margin-top:10px}
+/* cabecera: idioma y menú */
+header nav{margin-left:auto}.cabd{display:flex;gap:4px;align-items:center}#idioma,#menu{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:44px;min-height:44px;border:0;background:none;border-radius:60px;font-weight:600;font-size:15px;color:var(--blue)}#idioma{padding:0 14px;box-shadow:inset 0 0 0 1.5px var(--line)}#idioma:hover,#menu:hover{background:var(--bg)}#menu{display:none}
+/* me interesa: solo contacto */
+.int,.interes .gen,.interes .modo,.interes #g-q,.interes #eleg{display:none!important}.interes .int{display:block!important}.interes #rap .g{margin-top:0}.interes .aviso{padding:18px 28px;border-radius:24px 24px 0 0}.aviso>div{display:flex;align-items:center;gap:14px}.aviso .ban{width:44px;height:30px;border-radius:6px;box-shadow:0 0 0 2px #fff}.aviso p b{display:block;font-size:17px;line-height:1.3}.aviso p span{color:var(--muted)}
+/* quiénes somos */
+#nosotros{display:none;position:relative;z-index:2;padding-top:68px;pointer-events:none}[data-v=nosotros] #nosotros{display:block}#nosotros .nhero>div:first-child,.nsec{pointer-events:auto}
+.nhero{width:min(90vw,1200px);margin:0 auto;min-height:min(680px,calc(100dvh - 68px));display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center;padding:32px 0}#bola2{height:min(500px,calc(100dvh - 130px));min-height:260px}.nhero h1{font-size:clamp(34px,4.3vw,56px)}.nhero p{margin-top:18px;font-size:17px;color:var(--muted);max-width:52ch}.nhero .ctas{margin-top:28px}
+.nsec{background:#fff;padding:clamp(52px,7vw,96px) 0}.nsec .w{width:min(90vw,1200px);margin:0 auto}.nsec h2{font-size:clamp(28px,3.2vw,42px)}.nsec .w>p,.nd p{margin-top:16px;font-size:17px;color:var(--muted);max-width:56ch}
+.dir-s{background:linear-gradient(150deg,var(--blue),var(--blue-x));color:#fff}.dir-s p{color:#D6E2EF!important}.nd{display:grid;grid-template-columns:1fr 1fr;gap:72px;align-items:center}#pdirecto{list-style:none;margin:0;padding:0}#pdirecto li+li{border-top:1px solid rgba(255,255,255,.2)}#pdirecto button{display:flex;align-items:center;gap:16px;width:100%;min-height:60px;border:0;background:none;color:#fff;text-align:left;font-size:18px;font-weight:500;padding:0 4px;transition:padding .25s var(--out)}#pdirecto b{min-width:44px;font-weight:600;font-variant-numeric:tabular-nums}#pdirecto svg{margin-left:auto;flex:none;transition:transform .25s var(--out)}#pdirecto button:hover{padding-left:12px}#pdirecto button:hover svg{transform:translateX(4px)}#pdirecto :focus-visible{outline-color:#fff}
+.pasos{display:grid;grid-template-columns:1fr 1fr;gap:72px;margin-top:40px}.pasos h3{font-size:21px;color:var(--blue);padding-bottom:18px;border-bottom:2px solid var(--blue)}.pasos ol{list-style:none;counter-reset:p;margin:0;padding:0}.pasos li{counter-increment:p;display:grid;grid-template-columns:34px 1fr;column-gap:14px;padding:18px 0;border-bottom:1px solid var(--line)}.pasos li::before{content:counter(p);grid-row:1/3;width:34px;height:34px;border-radius:50%;background:var(--blue-soft);color:var(--blue);font-weight:600;display:grid;place-items:center}.pasos li b{font-weight:600}.pasos li span{color:var(--muted);font-size:15.5px}.nsec .nota{font-size:15px!important;max-width:none!important;margin-top:28px!important}
+.fin-s{background:var(--bg)}.fin-s .btn{margin-top:26px}footer .dir{color:#fff}footer .dir a{display:inline-block;margin-left:18px;font-weight:600;text-decoration:none;white-space:nowrap}footer .dir a:hover{text-decoration:underline}footer p+p{max-width:80ch}
 @media(max-width:999px){
  .panel{left:0;right:0;top:68px;width:auto;border-radius:0;box-shadow:none;background:linear-gradient(#fff 75%,transparent);padding:10px 0 16px;overflow:visible}.panel h1,.panel .s,.panel>.selp,.paso p,.paso a{display:none!important}.paso{margin:2px 16px 0}#pb{margin:0}#pb i{height:4px}
  .tipos{margin:0 16px 10px}#t-btn{border-radius:60px;padding:0 18px}.panel .paises{display:flex;gap:6px;overflow-x:auto;margin:0;padding:0 16px 8px;border:0;scrollbar-width:none}.panel .paises button{width:auto;flex:none;background:#fff;box-shadow:inset 0 0 0 1.5px var(--line);border-radius:60px;padding:0 14px;min-height:44px}.panel .paises button[aria-current]{background:var(--blue);color:#fff;box-shadow:none}.sello{display:none}.ct{padding:78px 20px 12px;margin-bottom:10px}.bs-l{top:14px}.sil{width:120px;height:72px;right:64px;top:8px}.panel .paises .visto:not([aria-current]) b{color:var(--red)}
@@ -139,13 +150,15 @@ footer{position:relative;background:var(--blue-x);color:#B7C7D9;font-size:14px}f
  .dock #viaje span,.dock #azar span{display:none}.dock button{padding:0 10px}.dock hr{margin:0}
  .dos,.fields,.cond,.choices,.choices.tres{grid-template-columns:1fr}.inner{padding:20px 18px}.modo button{padding:14px 16px;font-size:15px}.choices.tres .box{padding:12px 16px}dialog{width:100vw;max-width:100vw;height:86dvh;margin:auto 0 0;border-radius:24px 24px 0 0;border-width:1px 0 0}dialog .ls{grid-template-columns:1fr;padding:8px 12px}dialog .bq{margin:0 16px}.stepper .t{display:none}.stepper .on .t{display:inline}.yn{grid-template-columns:1fr}.aviso{padding-inline:18px}.cual{padding:18px 18px 0}.pie #count{display:none}footer .w{grid-template-columns:1fr;gap:20px}
 }
+@media(max-width:999px){.nhero{grid-template-columns:1fr;gap:12px;min-height:0;padding:28px 0 36px}#bola2{order:-1;height:260px}.nd,.pasos{grid-template-columns:1fr;gap:40px}}
+@media(max-width:759px){#menu{display:inline-flex}header nav{position:absolute;top:100%;left:0;right:0;display:none;flex-direction:column;gap:2px;background:#fff;padding:10px 12px 14px;border-bottom:1px solid var(--line);box-shadow:var(--sh)}header nav.ab{display:flex}header nav a{min-height:52px;font-size:17px}nav .gr{display:inline!important}.interes #rap .g{margin-top:0}.interes .aviso{padding:16px 18px}footer .dir a{display:block;margin:6px 0 0}.nhero .ctas{display:flex;flex-direction:column;align-items:stretch}}
 @media(max-height:760px) and (min-width:1000px){.paises button{min-height:34px}.panel{padding-top:14px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
-<body><script>document.body.dataset.v=({"#explorar":"explorar","#invertir":"invertir"})[location.hash]||"inicio"</script>
+<body><script>document.body.dataset.v=({"#explorar":"explorar","#invertir":"invertir","#nosotros":"nosotros"})[location.hash]||"inicio"</script>
 <header><a href="#inicio" aria-label="Realtyplus, inicio"><img id="logo" alt="Realtyplus" width="86" height="40"></a>
-<nav aria-label="Principal"><a href="#explorar" data-nav="explorar">Explorar<span class="gr">&nbsp;el mapa</span></a><a href="#invertir" data-nav="invertir">Invertir o vender</a></nav></header>
+<nav aria-label="Principal" id="nav"><a href="#explorar" data-nav="explorar">Explorar<span class="gr">&nbsp;el mapa</span></a><a href="#nosotros" data-nav="nosotros">Quiénes somos</a><a href="#invertir" data-nav="invertir">Invertir o vender</a></nav><div class="cabd"><button type="button" id="idioma"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3.6 6 3.6 9S15 18 12 21c-3-3-3.6-6-3.6-9S9 6 12 3z"/></svg><span data-notr>EN</span></button><button type="button" id="menu" aria-label="Menú" aria-expanded="false" aria-controls="nav"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 8h16M4 16h16"/></svg></button></div></header>
 
 <div id="stage"><canvas id="gl" tabindex="0" aria-label="Globo con los activos. Use las flechas para girarlo y las teclas más y menos para acercarlo."></canvas><canvas id="ov" aria-hidden="true"></canvas><div id="pins"></div><button type="button" id="irmapa">Explorar el mapa</button><p id="sinweb">Su navegador no puede mostrar el globo. Los activos siguen disponibles en la lista de países.</p></div>
 
@@ -166,10 +179,10 @@ footer{position:relative;background:var(--blue-x);color:#B7C7D9;font-size:14px}f
 </section>
 
 <main id="invertir">
- <div class="inv"><div class="iz"><h1>Cuéntenos qué busca</h1><p>Tanto si quiere comprar como si quiere vender o financiar un proyecto, déjenos su contacto y hablamos.</p><div id="bola" aria-hidden="true"></div></div>
+ <div class="inv"><div class="iz"><h1 class="gen">Cuéntenos qué busca</h1><h1 class="int">Déjenos su contacto</h1><p class="int">Le enviaremos la información de este activo.</p><p class="gen">Tanto si quiere comprar como si quiere vender o financiar un proyecto, déjenos su contacto y hablamos.</p><div id="bola" aria-hidden="true"></div></div>
  <div class="der"><div class="tarj" id="tarj">
   <div class="modo" role="tablist"><button role="tab" id="tab-c" aria-selected="true" aria-controls="rap">Dejar mi contacto<span>Un minuto</span></button><button role="tab" id="tab-s" aria-selected="false" aria-controls="comp">Presentar una operación<span>Unos 8 minutos</span></button></div>
-  <div class="aviso" id="aviso" hidden><span></span><button type="button" class="x" aria-label="Quitar"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="aviso" id="aviso" hidden><div></div><button type="button" class="x" aria-label="Ver todas las opciones"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="inner" id="rap" role="tabpanel" aria-labelledby="tab-c"><form id="fr" novalidate>
    <fieldset class="g" id="g-q"><legend>¿Qué quiere hacer?</legend><div class="choices tres"><label class="choice"><input type="radio" name="q" value="comprar" checked><span class="box"><b>Comprar o invertir</b><span>Busco activos o proyectos</span></span></label><label class="choice"><input type="radio" name="q" value="vender"><span class="box"><b>Vender</b><span>Tengo un activo y busco comprador</span></span></label><label class="choice"><input type="radio" name="q" value="reformar"><span class="box"><b>Buscar financiación</b><span>Para comprar, reformar o ampliar</span></span></label></div></fieldset>
    <div class="g" id="eleg"></div>
@@ -376,32 +389,31 @@ footer{position:relative;background:var(--blue-x);color:#B7C7D9;font-size:14px}f
             </div>
           </fieldset>
 
-          <!-- PASO 5 -->
-          <fieldset class="step" data-title="Documentos">
-            <legend>Documentos (opcional)</legend>
-            <p class="intro">Puede enviarlos ahora o más tarde. Si seguimos adelante, se los pediremos.</p>
-            <div class="fields">
-              <label class="drop" for="d-id"><input type="file" id="d-id" accept=".pdf,.jpg,.png"><b>Pasaporte o documento de identidad</b><span>PDF, JPG o PNG</span><span class="fname"></span></label>
-              <label class="drop" for="d-dossier"><input type="file" id="d-dossier" accept=".pdf"><b>Dossier del activo</b><span>Fotos, planos, cuentas de explotación</span><span class="fname"></span></label>
-              <label class="drop" for="d-fondos"><input type="file" id="d-fondos" accept=".pdf"><b>Prueba de fondos</b><span>Certificado bancario reciente</span><span class="fname"></span></label>
-              <label class="drop" for="d-emp"><input type="file" id="d-emp" accept=".pdf"><b>Documentos de la empresa</b><span>Escritura y registro de accionistas</span><span class="fname"></span></label>
-            </div>
-          </fieldset>
-
           
     <div class="pie"><button type="button" class="btn btn-text" id="back">Anterior</button><span id="count"></span><button type="button" class="btn btn-red" id="next">Continuar</button></div>
    </form></div>
-  <div class="inner fin" id="fin" hidden><h2 tabindex="-1"></h2><p></p><ol></ol><button type="button" class="btn btn-line" id="otra">Volver al formulario</button></div>
- </div>
- <div class="demo"><span>Prototipo: no envía ni guarda ningún dato.</span><button type="button" class="lnk" id="ejemplo">Rellenar con datos de ejemplo</button></div></div></div>
+  <div class="inner fin" id="fin" hidden><h2 tabindex="-1"></h2><p></p><ol></ol><div class="ctas"><a class="btn btn-red" id="correo">Abrir el correo</a><button type="button" class="btn btn-line" id="otra">Volver al formulario</button></div></div>
+ </div></div></div>
 
  <section class="ofac" id="ofac"><div class="w"><div><h2>Verificación OFAC</h2><p>La OFAC es la oficina del Departamento del Tesoro de EE. UU. que publica la lista de personas y empresas sancionadas. Contrastamos con ella cada solicitud antes de que llegue a un analista.</p><div class="flow" aria-label="Orden del proceso"><span>Solicitud</span><span class="on">Verificación OFAC</span><span>Análisis</span><span>Propuesta</span></div><p class="leg">La verificación la realiza nuestro equipo de cumplimiento con las listas públicas de la OFAC. La OFAC no revisa solicitudes ni está asociada a esta web.</p></div>
  <div><ul id="lof"></ul><p class="avi">Si su capital no puede justificarse o tiene vínculos con personas sancionadas, la solicitud se descarta.</p></div></div></section>
- <footer><div class="w"><img id="logob" alt="Realtyplus" width="95" height="44"><div><p>Esta página no constituye una oferta de financiación, de valores ni de servicios de inversión. Toda financiación está sujeta a análisis, diligencia debida y aprobación.</p><p id="pleg"></p></div></div></footer>
+ <footer><div class="w"><img class="logob" alt="Realtyplus" width="95" height="44"><div><p class="dir">C/ Aviador Zorita 13, planta 4, oficina 402, 28020 Madrid<a href="tel:+34911107727">+34 911 107 727</a></p><p>Esta página no constituye una oferta de financiación, de valores ni de servicios de inversión. Toda financiación está sujeta a análisis, diligencia debida y aprobación.</p><p id="pleg"></p></div></div></footer>
+</main>
+
+<main id="nosotros">
+ <section class="nhero"><div><h1>Quiénes somos</h1><p>Realtyplus es una compañía inmobiliaria fundada en 2002, con sede en Madrid. Ayudamos a comprar, vender y financiar activos en Europa, Latinoamérica, Estados Unidos y Oriente Medio.</p><p>Detrás hay una red de más de 200 franquicias y agencias asociadas, que conocen cada mercado y acercan los activos a compradores e inversores de otros países.</p><div class="ctas"><a class="btn btn-red" href="#invertir">Hablar con nosotros</a><a class="btn btn-line" href="#explorar">Explorar el mapa</a></div></div><div id="bola2" aria-hidden="true"></div></section>
+ <section class="nsec dir-s"><div class="w nd"><div><h2>Producto directo</h2><p>Los activos nos llegan de la propiedad o de quien tiene su mandato de venta. Usted habla con quien decide, sin cadenas de intermediarios.</p><p>Elija un tipo de activo y véalo en el mapa.</p></div><ul id="pdirecto"></ul></div></section>
+ <section class="nsec"><div class="w"><h2>Cómo trabajamos</h2><div class="pasos"><div><h3>Si quiere comprar</h3><ol><li><b>Nos dice qué busca</b><span>Elige un activo en el mapa o nos deja su contacto.</span></li><li><b>Le enviamos la información</b><span>Solo de los activos que encajan con lo que busca.</span></li><li><b>Revisamos la operación</b><span>Documentación, números y visita al activo.</span></li><li><b>Le acompañamos hasta la firma</b><span>Con apoyo legal, fiscal, financiero y técnico.</span></li></ol></div>
+ <div><h3>Si quiere vender o financiar</h3><ol><li><b>Nos presenta el activo</b><span>Con los datos básicos basta para empezar.</span></li><li><b>Lo analizamos</b><span>Un analista revisa los datos y le pide la documentación.</span></li><li><b>Lo presentamos</b><span>A los compradores e inversores de nuestra red.</span></li><li><b>Cerramos la operación</b><span>Negociamos con usted y le acompañamos hasta la firma.</span></li></ol></div></div><p class="nota">En Venezuela, antes de compartir fichas o precios verificamos los datos contra las listas de sanciones de la OFAC (SDN).</p></div></section>
+ <section class="nsec fin-s"><div class="w"><h2>¿Hablamos?</h2><p>Cuéntenos qué quiere comprar, vender o financiar.</p><a class="btn btn-red" href="#invertir">Dejar mi contacto</a></div></section>
+ <footer><div class="w"><img class="logob" alt="Realtyplus" width="95" height="44"><div><p class="dir">C/ Aviador Zorita 13, planta 4, oficina 402, 28020 Madrid<a href="tel:+34911107727">+34 911 107 727</a></p><p>Esta página no constituye una oferta de financiación, de valores ni de servicios de inversión. Toda financiación está sujeta a análisis, diligencia debida y aprobación.</p></div></div></footer>
 </main>
 <dialog id="dlg" aria-labelledby="dlg-t"></dialog>
 <script src="datos.js"></script>
 <script src="paises.js"></script>
-<script src="globo.js"></script>
-<script src="form.js"></script>
+<script src="idioma.js"></script>
+<script src="activos.js"></script>
+<script type="rp/luego" data-src="globo.js"></script>
+<script type="rp/luego" data-src="form.js"></script>
+<script type="rp/luego" data-src="info.js"></script>
 </body></html>

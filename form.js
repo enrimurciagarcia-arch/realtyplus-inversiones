@@ -1,9 +1,9 @@
-/* Apartado «Invertir o vender»: territorio, contacto rápido y solicitud por pasos. Prototipo: no envía nada. */
+/* Apartado «Invertir o vender»: territorio, contacto rápido y solicitud por pasos. Al enviar se abre el correo de la persona con los datos ya escritos. */
 {
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-$('#logo').src=RP.logo;$('#logob').src=RP.logoB;
+$('#logo').src=RP.logo;$$('.logob').forEach(x=>x.src=RP.logoB);
 let pais='',cur=0,max=0,modo='c';
-const f=$('#f'),todos=[...f.querySelectorAll('.step')],nav=$('#stepper'),CN=RP.cn,ORD0=['VE','DO','US','MX','AR','CL','PY','ES','GR'];
+const f=$('#f'),todos=[...f.querySelectorAll('.step')],nav=$('#stepper'),CN=RP.cn,ORD0=['VE','DO','US','MX','CO','AR','CL','PY','ES','GR'];
 let ORD=ORD0;const ve=()=>pais==='VE',steps=()=>todos.filter(x=>ve()||!x.dataset.title.startsWith('Verif'));
 const SH='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>';
 $('#lof').innerHTML=[['Lista SDN de la OFAC','Solicitante, empresa y beneficiarios finales, incluidos los programas de sanciones sobre Venezuela.'],['Listas de la UE, la ONU y el Reino Unido','Listas consolidadas de sanciones internacionales.'],['Personas expuestas políticamente','Cargos públicos, familiares directos y socios cercanos.'],['Origen de los fondos','Justificación documental del capital propio.']].map(x=>'<li>'+SH+'<div><b>'+x[0]+'</b><span>'+x[1]+'</span></div></li>').join('');
@@ -21,7 +21,7 @@ const inicioForm=()=>{$('#fin').hidden=true;cur=max=0;setModo(modo)};
 /* ---------- elegir tipo y país: no crece aunque crezca la cartera ---------- */
 let selT=[],q='comprar',R=[],RS=[];
 const plano=x=>x.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(), ESC=x=>String(x).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
-const CONT={ES:'Europa',GR:'Europa'}, cuenta=(n)=>n+(n===1?' activo':' activos');
+const CONT={};'ES GR PT IT FR DE GB IE NL BE CH AT PL RO BG HR HU CZ SE NO DK FI CY MT AD MC LU ME AL RS'.split(' ').forEach(c=>CONT[c]='Europa');'AE SA QA OM BH KW'.split(' ').forEach(c=>CONT[c]='Oriente Medio');const cuenta=(n)=>n+(n===1?' activo':' activos');
 const pT={busca:'Buscar un tipo',corto:'Tipo de activo',todo:'Cualquier tipo de activo',multi:true,todos:n=>'Ver los '+n+' tipos',tit:()=>q==='comprar'?'¿Qué tipo de activo le interesa?':q==='vender'?'¿Qué quiere vender?':'¿Qué quiere financiar?',
  items:()=>{const l=tipos().map(x=>({v:x.n,t:x.n,d:cuenta(x.c),top:1}));return [...l,{v:'Otro',t:'Otro tipo de activo',fijo:1}]},
  sel:()=>selT,set:v=>{selT=!v?[]:selT.includes(v)?selT.filter(x=>x!==v):[...selT,v];actualiza()}};
@@ -35,7 +35,7 @@ const FL='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="cu
 function nodo(c,h=''){const d=document.createElement('div');d.className=c;d.innerHTML=h;return d}
 function caja(p,al){const d=nodo('cj',(p.busca?'<div class="bq">'+LU+'<input type="search" placeholder="'+p.busca+'" aria-label="'+p.busca+'" autocomplete="off"></div>':'')+'<div class="ls"></div>'),i=d.querySelector('input'),ls=d.querySelector('.ls');
  const b=x=>'<button type="button" data-v="'+ESC(x.v)+'" aria-pressed="'+(x.v?p.sel().includes(x.v):!p.sel().length)+'"><span>'+ESC(x.t)+'</span>'+(x.d?'<b>'+x.d+'</b>':'')+'</button>';
- d.pon=()=>{const t=plano(i?i.value.trim():''),y=ls.scrollTop,foc=ls.contains(document.activeElement)?document.activeElement.dataset.v:null,all=p.items(),l=all.filter(x=>!x.fijo&&plano(x.t).includes(t)),fi=all.filter(x=>x.fijo);let h=t||!p.todo?'':b({v:'',t:p.todo});
+ d.pon=()=>{const t=plano(i?i.value.trim():''),y=ls.scrollTop,foc=ls.contains(document.activeElement)?document.activeElement.dataset.v:null,all=p.items(),l=all.filter(x=>!x.fijo&&plano(x.t+' '+window.T(x.t)).includes(t)),fi=all.filter(x=>x.fijo);let h=t||!p.todo?'':b({v:'',t:p.todo});
   const gs=all.length>14?[...new Set(l.map(x=>x.g).filter(Boolean))]:[];
   if(gs.length&&!t)gs.sort((a,b)=>l.filter(x=>x.g===b&&x.n).length-l.filter(x=>x.g===a&&x.n).length).forEach(g=>h+='<h4>'+g+'</h4>'+l.filter(x=>x.g===g).map(b).join(''));else h+=l.map(b).join('');
   if(!l.length)h+='<p>No está en la lista, pero podemos estudiarlo.</p>';ls.innerHTML=h+fi.map(b).join('');ls.scrollTop=y;if(foc!=null){const k=[...ls.querySelectorAll('button')].find(x=>x.dataset.v===foc);k&&k.focus({preventScroll:true})}};
@@ -80,11 +80,18 @@ f.querySelectorAll('.money input[inputmode]').forEach(i=>i.oninput=()=>{const d=
 $('#fr').addEventListener('submit',e=>{e.preventDefault();if(ok(e.target))fin('c')});
 function setModo(m){modo=m;$('#fin').hidden=true;$('.modo').hidden=false;cierra();$('#rap').hidden=m!=='c';$('#comp').hidden=m!=='s';$('#tab-c').setAttribute('aria-selected',m==='c');$('#tab-s').setAttribute('aria-selected',m==='s')}
 $('#tab-c').onclick=()=>setModo('c');$('#tab-s').onclick=()=>setModo('s');
-function fin(m){$('#rap').hidden=$('#comp').hidden=true;$('.modo').hidden=true;$('#aviso').hidden=true;const x=$('#fin');x.hidden=false;x.querySelector('h2').textContent=m==='s'?(ve()?'Su solicitud pasa a verificación OFAC':'Hemos recibido su solicitud'):'Gracias, le escribiremos pronto';x.querySelector('p').textContent='Así se verá la confirmación. Esto es un prototipo: no se ha enviado nada.';x.querySelector('ol').innerHTML=(m==='s'?ve()?['Contrastamos los datos con la lista SDN de la OFAC, las listas de la UE y la ONU, y las de personas expuestas políticamente.','Si la supera, un analista le pide la documentación del activo.','Con el análisis completo, recibe una propuesta.']:['Un analista revisa los datos de la operación.','Le pide la documentación del activo.','Con el análisis completo, recibe una propuesta.']:['Le contactamos por correo o teléfono.',...(ve()?['Antes de ver fichas o precios, hacemos la verificación OFAC.']:[]),'Le presentamos los activos que encajan con lo que busca.']).map(t=>'<li>'+t+'</li>').join('');top();x.querySelector('h2').focus({preventScroll:true})}
-$('#otra').onclick=()=>{cur=0;paint();setModo(modo)};
-$('#aviso .x').onclick=()=>$('#aviso').hidden=true;
-window.interes=(a,pais)=>{const v=$('#aviso');v.hidden=false;v.querySelector('span').textContent='Le interesa: '+a.ref+', '+a.ciudad;$('#ubicacion').value=pais+', '+a.ciudad;$('#o-comprar').checked=true;ponQ('comprar');selT=[a.cat];inicioForm();setModo('c');setPais(a.pais)};
-$('#ejemplo').onclick=()=>{const E={'r-n':'Persona de ejemplo','r-e':'Fondo de ejemplo','r-m':'nombre@ejemplo.com','r-x':'Entre 5 y 30 millones.',nombre:'Persona de ejemplo',email:'nombre@ejemplo.com',tel:'+00 000 000 000',residencia:'España',nacionalidad:'Española',empresa:'Fondo de ejemplo',cliente:'Cliente de ejemplo','pais-emp':'España',valor:'12.400.000',importe:'7.500.000',precio:'9.800.000',inversion:'3.500.000','anio-adq':'2004','banco-pais':'España'};
- for(const k in E){const i=document.getElementById(k);if(i)i.value=E[k]}if(!$('#ubicacion').value)$('#ubicacion').value=ve()?'Nueva Esparta, Porlamar':'España, Málaga';$('#adquisicion').selectedIndex=1;['r-p','c-ofac','c-veraz','c-priv','c-priv2','pep-no','ev-no','sa-no','evm-no'].forEach(i=>{const e=document.getElementById(i);if(e)e.checked=true});if(!selT.length)selT=[pT.items()[0].v];actualiza();max=steps().length-1;paint()};
+const DESTINO=['alberto.murcia','realty-plus.es'].join('@');
+function cuerpo(m){const v=i=>{const e=document.getElementById(i);return e&&!e.disabled&&!e.closest('[data-if][hidden]')?e.value.trim():''},op=n=>{const e=(m==='c'?$('#fr'):f).querySelector('[name="'+n+'"]:checked');if(!e)return '';const l=e.closest('label');return (l.querySelector('b')||l.querySelector('span:not(:empty)')).textContent.trim()};
+ const l=m==='c'?[['Activo',activo],...(activo?[]:[['Qué quiere hacer',op('q')],['Tipo de activo',texto(pT)],['País',texto(pP)]]),['Nombre',v('r-n')],['Empresa',v('r-e')],['Correo',v('r-m')],['Teléfono',v('r-t')],['Mensaje',v('r-x')]]:[['Objetivo',op('objetivo')],['Sector',op('sector')],['País',texto(pP)],['Ubicación',v('ubicacion')],['Valor actual',v('valor')],['Financiación que necesita',v('importe')],['Precio deseado',v('precio')],['Inversión que necesita',v('inversion')],['Nombre',v('nombre')],['Empresa',v('empresa')],['Cliente',v('cliente')],['Correo',v('email')],['Teléfono',v('tel')],['País de residencia',v('residencia')],['Descripción',v('desc')],['Cargo público',op('pep')],['Negocios con el Estado o empresas públicas',op(ve()?'estado-vz':'estado-mu')],['Vínculo con listas de sanciones',op('sanc')]];
+ return l.filter(x=>x[1]).map(x=>x[0]+': '+x[1]).join('\r\n')}
+function mandar(m){const u='mailto:'+DESTINO+'?subject='+encodeURIComponent('Web de inversiones: '+(m==='s'?'operación'+(ve()?' en Venezuela':''):activo?'interés en '+activo:'contacto'))+'&body='+encodeURIComponent(cuerpo(m));$('#correo').href=u;$('#correo').click()}
+function fin(m){$('#rap').hidden=$('#comp').hidden=true;$('.modo').hidden=true;$('#aviso').hidden=true;const x=$('#fin');x.hidden=false;x.querySelector('h2').textContent='Gracias por su interés';x.querySelector('p').textContent='Se abre su correo con los datos ya escritos. Pulse enviar para que nos lleguen. Si no se abre, llámenos al +34 911 107 727.';mandar(m);x.querySelector('ol').innerHTML=(m==='s'?ve()?['Contrastamos los datos con la lista SDN de la OFAC, las listas de la UE y la ONU, y las de personas expuestas políticamente.','Si la supera, un analista le pide la documentación del activo.','Con el análisis completo, recibe una propuesta.']:['Un analista revisa los datos de la operación.','Le pide la documentación del activo.','Con el análisis completo, recibe una propuesta.']:['Le contactamos por correo o teléfono.',...(ve()?['Antes de ver fichas o precios, hacemos la verificación OFAC.']:[]),'Le presentamos los activos que encajan con lo que busca.']).map(t=>'<li>'+t+'</li>').join('');top();x.querySelector('h2').focus({preventScroll:true})}
+$('#otra').onclick=()=>{quita();cur=0;paint();setModo(modo)};
+/* interés en un activo concreto: solo se pide el contacto */
+let activo=null;function quita(){if(!activo)return;activo=null;document.body.classList.remove('interes');$('#aviso').hidden=true;selT=[];inicioForm();setPais('')}
+document.addEventListener('click',e=>{const a=e.target.closest('a[href="#invertir"]');if(a&&a.id!=='f-int')quita()});
+$('#aviso .x').onclick=()=>quita();
+window.interes=(a,pais)=>{activo=a.ref+', '+a.ciudad;document.body.classList.add('interes');const v=$('#aviso');v.hidden=false;v.firstElementChild.innerHTML=globo.ban(a.pais)+'<p><span>Le interesa</span><b>'+ESC(a.ref)+'</b><span>'+ESC(a.ciudad)+'</span></p>';$('#ubicacion').value=pais+', '+a.ciudad;ponQ('comprar');selT=[a.cat];inicioForm();setModo('c');setPais(a.pais)};
+
 $('#huecoS').append(buscador(pP,RS));catalogos();monta();setModo('c');ver(false);
 }
